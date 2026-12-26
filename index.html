@@ -197,7 +197,7 @@ input[type=text]{height:50px;border:2px solid var(--line);border-radius:10px;bac
   </ul></section>
   <button class="btn" id="retuto" data-t="Refaire le tutoriel|Replay the tutorial"></button>
   <button class="btn" id="reintro" data-t="Revoir l'introduction de l'histoire|Watch the story intro again"></button>
-  <p class="dim" data-t="Prismik, version 4.4. Pour jouer ensemble, il faut la même des deux côtés.|Prismik, version 4.4. To play together, both sides need the same one."></p>
+  <p class="dim" data-t="Prismik, version 4.4.1. Pour jouer ensemble, il faut la même des deux côtés.|Prismik, version 4.4.1. To play together, both sides need the same one."></p>
 </main>
 <main id="profile" class="scr" hidden>
   <div class="head"><button class="sq" data-go="home" data-tl="Retour|Back"></button><h2 id="pfT"></h2></div>
@@ -2593,6 +2593,8 @@ function layout() {
   if (st) { const n = $('fn'); n.textContent = M.f.foe.n; if (n.scrollWidth > n.clientWidth) n.textContent = T(X.FOES[M.id].n); }
 }
 addEventListener('resize', () => { fx.fit(); layout(); });
+// iOS change parfois la hauteur utile sans envoyer « resize » : on surveille l'écran de jeu lui-même
+if (window.ResizeObserver) new ResizeObserver(() => { if (innerWidth !== fx.w || innerHeight !== fx.h) fx.fit(); if (M) layout(); }).observe($('play'));
 const at = (x, y) => [R.left + (x + .5) * cell, R.top + (y - HIDDEN + .5) * cell], mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 const bump = e => { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); setTimeout(() => e.classList.remove('bump'), 260); }, shake = n => { if (!P.calm) trauma = Math.min(1, trauma + n); };
 
