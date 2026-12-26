@@ -1,0 +1,61 @@
+<div align="center">
+
+<img src="icon-192.png" width="96" alt="Prismik icon">
+
+# Prismik
+
+**Clear rows to attack. Match colours to earn powers.**
+
+A fast falling-block versus game for your phone. No account, no forced ads, no pay-to-win.
+
+### [▶ Play now](https://kaerusalaa.github.io/prismik/)
+
+<img src="docs/menu.png" width="23%" alt="Main menu"> <img src="docs/duel.png" width="23%" alt="A versus match"> <img src="docs/story.png" width="23%" alt="A Story fight"> <img src="docs/map.png" width="23%" alt="The Story map">
+
+</div>
+
+## How it works
+
+- **Fill a row** and it vanishes, sending grey cubes to your opponent.
+- **Line up 4 cubes of the same colour** in that row to earn 1 point of that colour.
+- **Fill a gauge** to unlock its power, and use it whenever you like.
+- **Reach the top** of your board and you lose.
+
+| Power | Colour | Effect in a duel |
+| --- | --- | --- |
+| Freeze | Blue | Your opponent can't do anything for 2 seconds |
+| Volley | Red | 10 grey cubes drop on their board |
+| Heal | Green | Your 4 bottom rows disappear |
+| Fog | Pink | They can't see their board for 4 seconds |
+| **Star** | All 4 gauges full | Your board is wiped, and 6 or more rows rise under theirs |
+
+## Game modes
+
+- **Story**: pick your path, fight rivals and bosses, collect relics and items. Solo or co-op.
+- **With friends**: online duels. Swap 5-letter codes once and you're set.
+- **Versus a bot**: Easy, Medium, Hard, and one more to unlock.
+- **Daily challenge**: 2 minutes, one score.
+- **Speedrun**: the same weekly course for everyone.
+
+## Controls
+
+| Action | Touch | Keyboard |
+| --- | --- | --- |
+| Move | Slide | Left and right arrows |
+| Rotate | Tap anywhere | Up arrow |
+| Hard drop | Flick down | Space |
+| Reserve | Swipe up | C |
+| Powers | Tap the gauge | 1 to 5 |
+
+## Install on iPhone
+
+1. Open the [game link](https://kaerusalaa.github.io/prismik/) in Safari.
+2. Tap **Share**, then **Add to Home Screen**.
+
+After the first visit, the solo modes also work offline. Everyone needs the same version to play together.
+
+## Under the hood
+
+Plain JavaScript and canvas, with no framework or game engine. Graphics, music and sound effects are generated in code. The game is in English and French and follows your phone's language.
+
+This repository holds the built web version: `index.html` is the whole game.
