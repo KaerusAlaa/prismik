@@ -10,7 +10,7 @@ A fast falling-block versus game for your phone. No account, no forced ads, no p
 
 ### [▶ Play now](https://kaerusalaa.github.io/prismik/)
 
-<img src="docs/menu.png" width="23%" alt="Main menu"> <img src="docs/duel.png" width="23%" alt="A versus match"> <img src="docs/story.png" width="23%" alt="A Story fight"> <img src="docs/map.png" width="23%" alt="The Story map">
+<img src="docs/menu.png" width="23%" alt="Main menu"> <img src="docs/duel.png" width="23%" alt="A versus match"> <img src="docs/rush.png" width="23%" alt="Bot Rush, a wall of 101 bots to beat"> <img src="docs/story.png" width="23%" alt="A Story fight">
 
 </div>
 
@@ -33,7 +33,8 @@ A fast falling-block versus game for your phone. No account, no forced ads, no p
 
 - **Story**: pick your path, fight rivals and bosses, collect relics and items. Solo or co-op.
 - **With friends**: online duels. Swap 5-letter codes once and you're set.
-- **Versus a bot**: Easy, Medium, Hard, and one more to unlock.
+- **Bot Rush**: 101 bots in a row, each a little stronger than the last. Same rules as a duel, nothing carries over, and your progress is saved. Every win in a row feeds your flame, one loss puts it out.
+- **Versus a bot**: five levels, from Really Very Easy to Impossible.
 - **Daily challenge**: 2 minutes, one score.
 - **Speedrun**: the same weekly course for everyone.
 
@@ -58,4 +59,4 @@ After the first visit, the solo modes also work offline. Everyone needs the same
 
 Plain JavaScript and canvas, with no framework or game engine. Graphics, music and sound effects are generated in code. The game is in English and French and follows your phone's language.
 
-This repository holds the built web version: `index.html` is the whole game.
+This repository holds the built web version: `index.html` is the whole game. `version.json` lets the Android app update itself.
