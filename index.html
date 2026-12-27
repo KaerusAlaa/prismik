@@ -70,7 +70,8 @@ button:disabled{opacity:.4;cursor:default}
 #maj{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;text-align:left;background:var(--up);border-radius:14px;padding:11px 14px 13px;box-shadow:inset 0 0 0 2px var(--gold)}#maj .i{grid-row:1/3;width:30px;height:30px;color:var(--gold)}#maj span{font-size:14.500px}
 .mis{display:grid;gap:8px;margin-top:6px;padding-top:18px;border-top:2px solid var(--line)}
 .mis div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
-.mis .bar{grid-column:1/-1;--c:var(--b3)}
+.mis .bar{flex:1;--c:var(--b3)}
+.mis .rw{grid-column:1/-1;display:flex;align-items:center;gap:10px}.mis small{font-size:13px;line-height:1;font-weight:500;color:var(--dim);white-space:nowrap}
 .mis .ok{color:var(--dim);text-decoration:line-through}
 </style>
 <main id="home" class="scr">
@@ -207,7 +208,7 @@ input[type=text]{height:50px;border:2px solid var(--line);border-radius:10px;bac
   </ul></section>
   <button class="btn" id="retuto" data-t="Refaire le tutoriel|Replay the tutorial"></button>
   <button class="btn" id="reintro" data-t="Revoir l'introduction de l'histoire|Watch the story intro again"></button>
-  <p class="dim" data-t="Prismik, version 4.5. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.5. The game updates itself whenever it has a connection."></p>
+  <p class="dim" data-t="Prismik, version 4.5.1. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.5.1. The game updates itself whenever it has a connection."></p>
 </main>
 <main id="profile" class="scr" hidden>
   <div class="head"><button class="sq" data-go="home" data-tl="Retour|Back"></button><h2 id="pfT"></h2></div>
@@ -2558,7 +2559,7 @@ $('tStory').onclick = () => { if (run?.speed) return speedAsk(); goStory(); };
 $('tSpeed').onclick = () => { if (run && !run.speed) return modal('Speedrun|Speedrun', [el('p', '', "Tu as une partie en cours en Histoire. Lancer un speedrun l'abandonne.|You have a Story run in progress. Starting a speedrun drops it.")], [['Garder ma partie|Keep my run', () => {}, 1], ["L'abandonner|Drop it", () => { run = null; saveRun(); speedNew = true; show('story'); }]]); if (!run) speedNew = true; show('story'); };
 function speedAsk() { modal('Un speedrun est en cours|A speedrun is in progress', [el('p', '', T("Chrono : {t}. Commencer une partie normale l'abandonne.|Timer: {t}. Starting a normal run drops it.", { t: time(run.speed.t) }))], [['Reprendre le speedrun|Resume the speedrun', () => show('story'), 1], ["L'abandonner|Drop it", () => { run = null; saveRun(); speedNew = false; goStory(); }]]); }
 $('tBlitz').onclick = () => {
-  const best = P.bz?.d === today() ? P.bz.s : 0, l = el('div', 'gains'); l.append(...['+4 s', '+400', '-4 lignes|-4 rows', 'Points ×2|Points ×2', '+1 000|+1,000'].map((t, i) => { const p = el('div'); p.style.setProperty('--c', PC[i]); p.append(ico(PI[i]), el('b', '', t)); p.setAttribute('aria-label', T(NAMES[i]) + ' : ' + T(t)); return p; }));
+  const best = P.bz?.d === today() ? P.bz.s : 0, l = el('div', 'gains'); l.append(...['+4 s', '+400', '-4 lignes|-4 rows', 'Points ×2|Points ×2', '+3 000|+3,000'].map((t, i) => { const p = el('div'); p.style.setProperty('--c', PC[i]); p.append(ico(PI[i]), el('b', '', t)); p.setAttribute('aria-label', T(NAMES[i]) + ' : ' + T(t)); return p; }));
   modal('Défi du jour|Daily challenge', [el('p', '', "2 minutes pour faire le plus de points possible. Tout le monde a les mêmes pièces aujourd'hui, et elles changent demain.|2 minutes to score as many points as you can. Everyone gets the same pieces today, and they change tomorrow."), el('p', '', "Enchaîne les lignes et réunis les couleurs. Ici, chaque pouvoir donne du temps ou des points :|Chain rows and match colours. Here, each power gives you time or points:"), l, el('p', 'dim', "Grille pleine : 15 secondes en moins. Rejoue autant que tu veux, on garde ton meilleur score.|Full board: 15 seconds less. Play as often as you like, your best score is kept."), ...(best ? [el('p', 'tip', T('Ton record du jour : {n}|Your best today: {n}', { n: T.num(best) }))] : [])], [["C'est parti|Let's go", () => start({ mode: 'blitz' }), 1], ['Retour|Back', () => {}]]);
 };
 let speedNew = false;
@@ -2576,7 +2577,7 @@ function home() {
   { const x = D.size($('stoC'), 132, 60); x.drawImage(D.foe('h_' + (run?.hero || P.hero), 5), 0, 5, 60, 55); x.drawImage(D.foe(run && !run.speed ? run.bid || 'chef' : 'mono', 5), 72, 5, 60, 55); }
   $('cbar').style.width = P.mis.length / X.MISSIONS.length * 100 + '%'; $('ssub').hidden = !run?.speed; $('ssub').textContent = run?.speed ? time(run.speed.t) : ''; friendCount();
   $('botB').hidden = !!P.seen.ruee; $('shB').hidden = !!P.pack || !adLeft() && P.gem < packPrice(); $('shbar').style.width = (P.pack ? 100 : Math.min(100, P.gem / packPrice() * 100)) + '%';
-  $('mis').replaceChildren(...d.l.map(i => { const [k, n, t] = DAILY[i], ok = d.ok.includes(i), q = Math.min(n, d.c[k] || 0), r = el('div'), b = el('span', 'bar'), f = el('i'); f.style.width = q / n * 100 + '%'; b.append(f); r.append(el('span', ok ? 'ok' : '', t), el('b', '', ok ? 'Fait|Done' : q + '/' + n), b); return r; }));
+  $('mis').replaceChildren(...d.l.map(i => { const [k, n, t] = DAILY[i], ok = d.ok.includes(i), q = Math.min(n, d.c[k] || 0), r = el('div'), b = el('span', 'bar'), f = el('i'), w = el('span', 'rw'); f.style.width = q / n * 100 + '%'; b.append(f); w.append(b, el('small', '', '+10 prismors|+10 prismors')); r.append(el('span', ok ? 'ok' : '', t), el('b', '', ok ? 'Fait|Done' : q + '/' + n), w); return r; }));
 }
 function seg(id, list, get, set) { const b = typeof id === 'string' ? $(id) : id; b.replaceChildren(...list.map(([v, t]) => { const e = el('button', '', t); e.setAttribute('aria-pressed', get() === v); e.onclick = () => { set(v); [...b.children].forEach((c, i) => c.setAttribute('aria-pressed', list[i][0] === v)); }; return e; })); return b; }
 const segTh = b => seg(b, [[3, '3'], [4, '4'], [6, '6']], () => P.th, v => { P.th = v; save(); }), segPow = b => seg(b, [[1, 'Normal|Normal'], [1.5, 'Brutal|Brutal']], () => P.pow, v => { P.pow = v; save(); });
@@ -2909,7 +2910,7 @@ function onEv(e, d) {
     if (id === 'soin' || d === 4 || id === 'confettis' || id === 'greffe') for (let y = d === 4 ? HIDDEN : H - 4; y < H; y++) for (let x = 0; x < W; x += 2) fx.burst(...at(x, y), d === 4 ? HEX[(x + y) % 4] : c, d === 4 ? 1 : 2, 1.2, cell * .3);
     if (st) { flash(X.POWERS[M.rn.pow[d]]?.a || 'Grille vide, et il prend cher|Empty board, and a big hit', id === 'reset' ? 'star' : X.POWERS[id].i, 'good', 2000); if (['gel', 'miroir', 'brume', 'salve', 'rage'].includes(id)) { Snd.play('send'); for (let i = 0; i < 6; i++) fx.fly(a, b, ...foeAt(), c, i ? null : foeHit, { delay: i * 40, size: 20, d: 340 }); } }
     powFx(id, c, mid(PW.children[d].firstChild), foeAt()); if (d === 4 && (st ? !M.f.og : M.mode === 'blitz')) starFly(...foeAt()); // l'Étoile du tuto : toute la pile s'envole sur lui (ou vers le score, au défi du jour)
-    if (M.mode === 'blitz') { if (d < 4 && d !== 2) Snd.play('send'); if (d === 0) { M.left += 4000; fx.text(a, b + 44, '+4 S', '#fff', 26); } if (d === 1) score(400); if (d === 3) M.dbl = 6000; if (d === 4) score(1000); }
+    if (M.mode === 'blitz') { if (d < 4 && d !== 2) Snd.play('send'); if (d === 0) { M.left += 4000; fx.text(a, b + 44, '+4 S', '#fff', 26); } if (d === 1) score(400); if (d === 3) M.dbl = 6000; if (d === 4) score(3000); }
   }
   if (e === 'over') finish(false);
   if (e === 'topout') { V.off.fill(0); shake(.9); fx.flash('#ff4655', 420, .5); Snd.play('boom'); buzz(80); if (M.mode !== 'tuto') fx.text(...at(4.5, 9), 'GRILLE PLEINE|BOARD FULL', '#ff8a94', Math.min(30, cell * 1.1), 1100); for (let i = 0; i < 40; i++) fx.burst(...at(i % W, 4 + i % 16), '#7d7689', 2, 1.3, cell * .4); if (M.mode === 'blitz') { M.left -= 15000; fx.text(...at(4.5, 12), '-15 S', '#fff', 26); } }
