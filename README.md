@@ -34,9 +34,11 @@ A fast falling-block versus game for your phone. No account, no forced ads, no p
 - **Story**: pick your path, fight rivals and bosses, collect relics and items. Solo or co-op.
 - **With friends**: online duels. Swap 5-letter codes once and you're set.
 - **Bot Rush**: 101 bots in a row, each a little stronger than the last. Same rules as a duel, nothing carries over, and your progress is saved. Every win in a row feeds your flame, one loss puts it out.
-- **Versus a bot**: five levels, from Really Very Easy to Impossible.
-- **Daily challenge**: 2 minutes, one score.
+- **Versus a bot**: five levels, from Super Easy to Impossible.
+- **Daily challenge**: 2 minutes, one score, and the same pieces for everyone that day. Here, powers give you time or points, and the Star is worth 3,000.
 - **Speedrun**: the same weekly course for everyone.
+
+Three daily goals also earn you 10 prismors each, the in-game currency you spend in the shop.
 
 ## Controls
 
@@ -53,7 +55,7 @@ A fast falling-block versus game for your phone. No account, no forced ads, no p
 1. Open the [game link](https://kaerusalaa.github.io/prismik/) in Safari.
 2. Tap **Share**, then **Add to Home Screen**.
 
-After the first visit, the solo modes also work offline. Everyone needs the same version to play together.
+After the first visit, the solo modes also work offline. The game updates itself when you are online, and versions 4.4 and later can play together.
 
 ## Under the hood
 

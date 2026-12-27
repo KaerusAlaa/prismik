@@ -208,7 +208,7 @@ input[type=text]{height:50px;border:2px solid var(--line);border-radius:10px;bac
   </ul></section>
   <button class="btn" id="retuto" data-t="Refaire le tutoriel|Replay the tutorial"></button>
   <button class="btn" id="reintro" data-t="Revoir l'introduction de l'histoire|Watch the story intro again"></button>
-  <p class="dim" data-t="Prismik, version 4.5.1. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.5.1. The game updates itself whenever it has a connection."></p>
+  <p class="dim" data-t="Prismik, version 4.5.2. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.5.2. The game updates itself whenever it has a connection."></p>
 </main>
 <main id="profile" class="scr" hidden>
   <div class="head"><button class="sq" data-go="home" data-tl="Retour|Back"></button><h2 id="pfT"></h2></div>
@@ -2434,7 +2434,7 @@ const BOTS = [
   { ms: 1290, err: .055, o: { wise: .65, hold: .5, deep: .25 }, goal: .36, n: 'Bot moyen|Mid bot', s: 'Moyen|Medium', f: 'rouille', d: "Il va falloir t'accrocher.|You will have to hang on.", g: 12 },
   { ms: 1230, err: .02, o: { wise: 1, deep: 1, hold: 1 }, goal: .12, n: 'Bot difficile|Hard bot', s: 'Difficile|Hard', f: 'mono', d: 'Presque aucune erreur, et il garde son Étoile.|Hardly any mistakes, and he saves up his Star.', g: 25 },
   { ms: 1215, err: .004, o: { wise: 1, deep: 1, hold: 1 }, goal: .025, n: 'Bot Impossible|Impossible bot', s: 'Impossible|Impossible', f: 'zero', d: 'Personne ne le bat. Enfin, presque personne.|Nobody beats it. Well, almost nobody.', g: 300 },
-  { ms: 5000, err: .4, o: { wise: 0 }, goal: .9, n: 'Bot vraiment très facile|Really very easy bot', s: 'Vraiment très facile|Really very easy', c: 'Très facile|Very easy', f: 'pigeon', d: 'Il réfléchit longtemps, et il se trompe quand même.|It thinks for ages and still gets it wrong.', g: 3 }
+  { ms: 5000, err: .4, o: { wise: 0 }, goal: .9, n: 'Bot vraiment très facile|Super easy bot', s: 'Vraiment très facile|Super easy', c: 'Très facile|Super easy', f: 'pigeon', d: 'Il réfléchit longtemps, et il se trompe quand même.|It thinks for ages and still gets it wrong.', g: 3 }
 ], BORD = [4, 0, 1, 2, 3], BCOL = [PC[2], PC[4], PC[1], '#b06bff', PC[0]]; // ordre d'affichage, du plus simple au plus dur, et couleurs
 // Chaque bot suit le niveau du joueur : un peu plus vif après une défaite, un peu moins après une victoire, pour rester près de la part visée
 const form = () => { let u = 0; for (let i = 0; i < 6; i++) u += Math.random(); return (u - 3) * .21; }, botMs = i => { const b = P.bs || 0; return Math.max(300, BOTS[i].ms * Math.exp((i === 3 ? b < 0 ? 1.03 * b : .8 * b : i === 4 ? Math.max(0, b) : b) + P.bt[i][2] + form())); }, // l'Impossible suit le joueur de très près, et le plus simple n'accélère jamais
