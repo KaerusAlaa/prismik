@@ -208,7 +208,7 @@ input[type=text]{height:50px;border:2px solid var(--line);border-radius:10px;bac
   </ul></section>
   <button class="btn" id="retuto" data-t="Refaire le tutoriel|Replay the tutorial"></button>
   <button class="btn" id="reintro" data-t="Revoir l'introduction de l'histoire|Watch the story intro again"></button>
-  <p class="dim" data-t="Prismik, version 4.5.2. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.5.2. The game updates itself whenever it has a connection."></p>
+  <p class="dim" data-t="Prismik, version 4.5.3. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.5.3. The game updates itself whenever it has a connection."></p>
 </main>
 <main id="profile" class="scr" hidden>
   <div class="head"><button class="sq" data-go="home" data-tl="Retour|Back"></button><h2 id="pfT"></h2></div>
@@ -1550,13 +1550,15 @@ window.SHOP = {"url":"","price":"","link":"https://kaerusalaa.github.io/prismik/
     else if (skin === 'robot') { if (!j && opt.symbols && s >= 14) { x.save(); x.translate(s * .5, s * .772); x.scale(.52, .52); x.translate(-s / 2, -s / 2); glyph(x, c, 0, s, '#fff'); x.restore(); } }
     else if (!j && opt.symbols && s >= 14) glyph(x, c, 0, s, c === 5 ? '#00000050' : skin === 'laser' ? p[0] : '#ffffffd0');
   }
+  // iOS ne rend la mémoire d'une image que très tard, sauf si on la réduit à rien
+  const free = c => { if (c) c.width = c.height = 0; }, empty = m => { m.forEach(free); m.clear(); };
   function sprite(v, s, skin = opt.skin) {
     const d = Math.min(3, root.devicePixelRatio || 1), k = v + '|' + s.toFixed(1) + '|' + skin + opt.symbols + opt.light;
     let c = cache.get(k); if (c) return c;
-    if (cache.size > 500) cache.clear();
-    c = document.createElement('canvas'); c.width = c.height = Math.ceil(s * d); const x = c.getContext('2d'); x.scale(c.width / s, c.width / s); paint(x, v, s, skin); cache.set(k, c); return c;
+    if (cache.size > 500) empty(cache);
+    c = document.createElement('canvas'); c.width = c.height = Math.ceil(s * d); const x = c.getContext('2d'); if (!x) return null; x.scale(c.width / s, c.width / s); paint(x, v, s, skin); cache.set(k, c); return c;
   }
-  const cube = (x, v, a, b, s, skin) => x.drawImage(sprite(v, s, skin), a, b, s, s);
+  const cube = (x, v, a, b, s, skin) => { const c = sprite(v, s, skin); if (c) return x.drawImage(c, a, b, s, s); x.save(); x.translate(a, b); paint(x, v, s, skin || opt.skin); x.restore(); }; // plus de mémoire pour garder l'image : on dessine le cube directement
 
   function size(c, w, h, max = 3) {
     const d = Math.min(max, root.devicePixelRatio || 1);
@@ -1593,14 +1595,18 @@ window.SHOP = {"url":"","price":"","link":"https://kaerusalaa.github.io/prismik/
     const d = Math.min(3, root.devicePixelRatio || 1), key = [g.rev, s, opt.skin, opt.theme, opt.light, opt.symbols, d].join();
     const busy = mov || V.px !== p.x || V.py !== p.y || V.pop > 0 || V.lf || fog || g.frozen > 0 || g.train || dark || g.inv > 0 || g.stolen || V.warn, sg = [key, p.x, p.y, g.pid, live, V.mark, V.down, !!busy, x.canvas.width].join();
     if (!force && !busy && V.sg === sg && V.cl === p.cells && now - V.dr < (V.runs.length ? 45 : 900)) return false; V.sg = sg; V.cl = p.cells; V.dr = now;
-    if (!V.bg || V.bk !== [s, opt.theme, opt.light, d].join()) { V.bk = [s, opt.theme, opt.light, d].join(); V.bg = document.createElement('canvas'); V.bg.width = Math.round(w * d); V.bg.height = Math.round(h * d); const b = V.bg.getContext('2d'); b.scale(d, d); backdrop(b, w, h, s); }
+    if (!V.bg || V.bk !== [s, opt.theme, opt.light, d].join()) { V.bk = [s, opt.theme, opt.light, d].join(); free(V.bg); V.bg = document.createElement('canvas'); V.bg.width = Math.round(w * d); V.bg.height = Math.round(h * d); const b = V.bg.getContext('2d'); if (b) { b.scale(d, d); backdrop(b, w, h, s); } else V.bg = null; }
     if (mov) {
-      x.drawImage(V.bg, 0, 0, w, h); V.lk = '';
+      if (V.bg) x.drawImage(V.bg, 0, 0, w, h); else backdrop(x, w, h, s); V.lk = '';
       for (let y = HIDDEN - 1; y < H; y++) for (let i = 0; i < W; i++) { const v = g.board[y][i]; if (!v) continue; let Y = (y - HIDDEN - Math.max(0, V.off[y])) * s; const q0 = V.drops.get(y * W + i); if (q0) { const q = Math.min(1, Math.max(0, (now - q0) / 240)); Y = -s * 2 + (Y + s * 2) * q * q; } cube(x, v, i * s, Y, s); }
       for (const [q, t] of V.drops) if (now - t > 240) V.drops.delete(q);
     } else {
-      if (V.lk !== key || !V.lay) { V.lk = key; if (!V.lay || V.lay.width !== V.bg.width || V.lay.height !== V.bg.height) { V.lay = document.createElement('canvas'); V.lay.width = V.bg.width; V.lay.height = V.bg.height; } const b = V.lay.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.drawImage(V.bg, 0, 0); b.scale(d, d); for (let y = HIDDEN; y < H; y++) for (let i = 0; i < W; i++) if (g.board[y][i]) cube(b, g.board[y][i], i * s, (y - HIDDEN) * s, s); }
-      x.drawImage(V.lay, 0, 0, w, h);
+      const pile = q => { for (let y = HIDDEN; y < H; y++) for (let i = 0; i < W; i++) if (g.board[y][i]) cube(q, g.board[y][i], i * s, (y - HIDDEN) * s, s); };
+      if (V.lk !== key || !V.lay) {
+        if (V.bg && (!V.lay || V.lay.width !== V.bg.width || V.lay.height !== V.bg.height)) { free(V.lay); V.lay = document.createElement('canvas'); V.lay.width = V.bg.width; V.lay.height = V.bg.height; }
+        const b = V.bg && V.lay.getContext('2d'); if (b) { b.setTransform(1, 0, 0, 1, 0, 0); b.drawImage(V.bg, 0, 0); b.scale(d, d); pile(b); V.lk = key; } else V.lay = null;
+      }
+      if (V.lay) x.drawImage(V.lay, 0, 0, w, h); else { backdrop(x, w, h, s); pile(x); }
     }
     if (V.rk !== g.rev) { V.rk = g.rev; V.runs = []; for (let y = HIDDEN; y < H; y++) for (let i = 0; i < W;) { let c = 0, e = i; while (e < W) { const v = col(g.board[y][e]); if (!v || v === 5 || (c && v !== 6 && v !== c)) break; if (v !== 6) c = v; e++; } if (e - i >= (g.cfg.grp || 4) && c) V.runs.push([i, y, e - i]); i = Math.max(i + 1, e); } }
     if (!mov) { x.lineWidth = Math.max(1.5, s * .08); x.strokeStyle = L ? '#241b2e' : '#fff'; for (const [i, y, n] of V.runs) { x.globalAlpha = .35 + .35 * Math.sin(now / 170 - i); rr(x, i * s + 1, (y - HIDDEN) * s + 1, n * s - 2, s - 2, s * .15); x.stroke(); } x.globalAlpha = 1; }
@@ -1805,7 +1811,9 @@ window.SHOP = {"url":"","price":"","link":"https://kaerusalaa.github.io/prismik/
       x.globalAlpha = 1; this.l = keep.concat(this.l);
     }
   }
-  root.Draw = { VH, gem, tri, THEMES, EMO, emote, backdrop, COL, PAL, opt, cache, cube, size, piece, board, foe, FX, rr, newView: () => ({ sg: '', px: 0, py: 0, n: -1, pop: 0, off: Array(H).fill(0), drops: new Map(), runs: [], warn: '', dir: 1, mark: -1, down: false }) };
+  // Jette toutes les images gardées en réserve : elles se redessinent à la demande
+  function forget(V) { empty(cache); empty(foes); if (V) { free(V.bg); free(V.lay); V.bg = V.lay = null; V.sg = V.lk = V.bk = ''; } }
+  root.Draw = { forget, VH, gem, tri, THEMES, EMO, emote, backdrop, COL, PAL, opt, cache, cube, size, piece, board, foe, FX, rr, newView: () => ({ sg: '', px: 0, py: 0, n: -1, pop: 0, off: Array(H).fill(0), drops: new Map(), runs: [], warn: '', dir: 1, mark: -1, down: false }) };
 })(window);
 
 </script>
@@ -1901,11 +1909,11 @@ window.SHOP = {"url":"","price":"","link":"https://kaerusalaa.github.io/prismik/
       live(x, w, h, g, t) { const { R } = kit(x), X = w * .5, k = g * .78; for (let i = 0; i < 4; i++) { x.globalAlpha = .2 + .12 * Math.sin(t * 3 + i); x.fillStyle = COL[i + 1]; const a = -Math.PI + (i + .5) * Math.PI / 4 + Math.sin(t * .6) * .1; x.beginPath(); x.moveTo(X, g - k - 4); x.lineTo(X + Math.cos(a - .16) * g, g - k + Math.sin(a - .16) * g); x.lineTo(X + Math.cos(a + .16) * g, g - k + Math.sin(a + .16) * g); x.fill(); } x.globalAlpha = 1; for (let y = 0; y < k; y++) { const a = 5 + y / k * 9; R('#d8d3e2', X - a, g - k + y, a * 2, 1); R('#f7f3fb', X - a, g - k + y, 2, 1); R('#8f89a0', X + a - 3, g - k + y, 3, 1); } for (let y = 8; y < k - 4; y += 9) R('#4a4557', X - 1, g - k + y, 3, 4); R('#f7f3fb', X - 9, g - k - 3, 18, 4); [0, 1, 2, 3].forEach(i => R(COL[i + 1], X - 8 + i * 4, g - k - 7 - (Math.sin(t * 5 + i) > 0 ? 1 : 0), 4, 4)); }
     }
   };
-  const cache = new Map();
+  const cache = new Map(), forget = () => { cache.forEach(c => { c.s.width = c.l.width = 0; }); cache.clear(); };
   // Peint le décor id dans le rectangle donné. px = taille d'un pixel de décor, ground = position du sol (0 à 1)
   function draw(X, id, a, b, w, h, t, o = {}) {
     const z = Z[id] || Z.mine, px = o.px || 3, W = Math.ceil(w / px), H = Math.ceil(h / px), g = Math.round(H * (o.ground || .78)), k = [id, W, H, g].join(); let c = cache.get(k);
-    if (!c) { if (cache.size > 14) cache.clear(); c = { s: mk(W, H), l: mk(W, H) }; z.still(c.s.getContext('2d'), W, H, g, rnds(91 + id.length * 7)); cache.set(k, c); }
+    if (!c) { if (cache.size > 14) forget(); c = { s: mk(W, H), l: mk(W, H) }; z.still(c.s.getContext('2d'), W, H, g, rnds(91 + id.length * 7)); cache.set(k, c); }
     if (c.t === undefined || t < c.t || t - c.t > 60) { c.t = t; const l = c.l.getContext('2d'); l.globalAlpha = 1; l.drawImage(c.s, 0, 0); z.live(l, W, H, g, t / 1000, o); } // les décors bougent à 16 images par seconde, ça suffit et ça soulage les petits téléphones
      X.imageSmoothingEnabled = false; X.drawImage(c.l, a, b, W * px, H * px); X.imageSmoothingEnabled = true; return b + g * px;
   }
@@ -1972,7 +1980,7 @@ window.SHOP = {"url":"","price":"","link":"https://kaerusalaa.github.io/prismik/
     scale: [3000, (K, p, x) => { const d = p < .55 ? 1 : 1 - ease(sg(p, .55, .75)), a = d * .22, X = K.A + 3.5 * K.u, Y = K.B + 5.2 * K.u; x.save(); x.translate(X, Y); x.rotate(a); x.fillStyle = '#ffc21f'; x.fillRect(-3 * K.u, -K.u * .12, 6 * K.u, K.u * .24); [[-2.4, 3 - 0], [1.4, 3 + Math.round(2 * d)]].forEach(([q, n]) => { for (let j = 0; j < n; j++) D.cube(x, 1 + (j + (q > 0)) % 4, q * K.u, -K.u * (1.1 + j * .98), K.u); }); x.restore(); x.fillStyle = '#a3700a'; x.beginPath(); x.moveTo(X, Y); x.lineTo(X - K.u * .8, Y + K.u * 1.6); x.lineTo(X + K.u * .8, Y + K.u * 1.6); x.fill(); if (p > .3 && p < .55) { x.globalAlpha = .28; K.R('#ff4655', -1, -1, 9, 10); x.globalAlpha = 1; K.txt('-6', 3.5, 1.4, '#ff8a94', 1.4); } if (p > .78) K.txt('OK', 3.5, 1.4, '#86f5b4', 1.4); }, 1],
     twins: [3400, (K, p, x) => { const dn = p > .2 && p < .68, r = p > .68 ? ease(sg(p, .68, .8)) : 0; K.foe('pile', 1.9, dn ? 5 : 5 - 1.8 * (p < .2 ? 1 : r), 3, p > .16 && p < .2); K.foe('pile', 5.2, 3.2, 3, 0, 1); K.R('#33293f', .7, .4, 2.4, .5, .1); K.R('#ff4655', .7, .4, 2.4 * (p < .2 ? .2 : dn ? .001 : .35 * r), .5, .1); K.R('#33293f', 4, .4, 2.4, .5, .1); K.R('#ff4655', 4, .4, 1.7, .5, .1); if (dn) K.txt(String(Math.ceil(3 - sg(p, .2, .68) * 3)), 1.9, 3.4, '#ffc21f', 1.6); }, 1]
   };
-  root.Scene = { draw, zones: Object.keys(Z), demo, demos: Object.keys(DEMO), has: id => !!DEMO[id] };
+  root.Scene = { forget, draw, zones: Object.keys(Z), demo, demos: Object.keys(DEMO), has: id => !!DEMO[id] };
 })(window);
 
 </script>
@@ -2055,7 +2063,7 @@ const Obj = (() => {
   const draw = (x, id, X, Y, s) => { x.imageSmoothingEnabled = false; x.drawImage(sprite(id), X - s / 2, Y - s / 2, s, s); x.imageSmoothingEnabled = true; };
   // Un dessin net, posé dans la page
   const pic = (id, s) => { const c = document.createElement('canvas'), o = sprite(id); c.className = 'px'; c.width = c.height = N + 2; c.getContext('2d').drawImage(o, 0, 0); if (s) c.style.width = c.style.height = s + 'px'; return c; };
-  return { sprite, draw, pic, has: id => !!A[id], ids: Object.keys(A) };
+  return { forget: () => { for (const k in done) delete done[k]; }, sprite, draw, pic, has: id => !!A[id], ids: Object.keys(A) };
 })();
 
 </script>
@@ -2164,7 +2172,7 @@ function map() {
 (function (root) {
   const SR = 32000, TAU = Math.PI * 2, A = { sound: true, music: true, heat: 0, zone: '' };
   const MUS = .22; // volume de la musique
-  let ac, mel, musW, out, mus, wet, pans, step = 0, nextT = 0, level = 0, boss = false, beat = 0, seed = 7;
+  let ac, born = 0, asked = -1e9, mel, musW, out, mus, wet, pans, step = 0, nextT = 0, level = 0, boss = false, beat = 0, seed = 7;
 
   // ---------- Fabrique des sons de base ----------
   const rn = () => (seed = seed * 16807 % 2147483647) / 1073741823.5 - 1, ex = (t, k) => Math.exp(-t / k), sat = (t, k) => Math.min(1, t / k);
@@ -2215,15 +2223,20 @@ function map() {
     wet = ac.createGain(); wet.gain.value = .5; const v = ac.createConvolver(); v.buffer = r; wet.connect(v); v.connect(k); s2.connect(wet);
     pans = [-.65, -.32, 0, .32, .65].map(p => { if (!ac.createStereoPanner || !p) return out; const s = ac.createStereoPanner(); s.pan.value = p; s.connect(out); return s; });
   };
-  function init() { if (!ac) A.use(new (root.AudioContext || root.webkitAudioContext)()); if (ac.state !== 'running') ac.resume?.(); return ac; }
+  // Un appel, une autre appli qui joue du son, un retour au jeu : l'iPhone met notre son en pause, parfois pour toute la partie. On redemande la main, mais une fois par seconde au plus
+  function init(tap) { const now = performance.now(); if (!ac) { A.use(new (root.AudioContext || root.webkitAudioContext)()); born = now; } if (ac.state !== 'running' && (tap || now - asked > 1000)) { asked = now; try { ac.resume?.()?.catch?.(() => {}); } catch {} } return ac; }
+  // Tant que le son est en pause, on ne prépare aucune note : elles resteraient toutes en mémoire (25 Mo par minute) jusqu'à ce que l'iPhone sature, et partiraient toutes d'un coup au retour
+  const awake = () => ac.state === 'running' || !!ac.startRendering || performance.now() - born < 700;
   // Joue un son : n = note midi (la 440 = 69) ou r = vitesse, v = volume, at = retard, p = place de -1 à 1, w = réverbération
   const BASE = { bass: 33, pad: 57, brass: 45, clang: 76, gong: 43 }, key = () => 0;
+  // Un son terminé se débranche tout seul. Sans ça, Safari garde chaque note en mémoire : la musique en joue des dizaines par seconde, et l'iPhone finissait par saturer
+  const tidy = (s, ...l) => { s.onended = () => { s.onended = null; for (const n of [s, ...l]) n.disconnect(); }; };
   function hit(s, { n, r = 1, v = .3, at = 0, t, p = 0, w = 0, bus, end } = {}) {
-    const b = ac.createBufferSource(), g = ac.createGain(), T = (t || ac.currentTime) + at; b.buffer = buf(s); b.playbackRate.value = n === undefined ? r : 2 ** ((n + key() - (BASE[s] || 69)) / 12); g.gain.value = v; if (end) { g.gain.setValueAtTime(v, T + end * .6); g.gain.linearRampToValueAtTime(0, T + end); }
-    b.connect(g); g.connect(bus || pans[Math.round(Math.max(-1, Math.min(1, p)) * 2) + 2]); if (w) { const q = ac.createGain(); q.gain.value = w; g.connect(q); q.connect(bus ? musW : wet); } b.start(T); if (end) b.stop(T + end + .02);
+    const b = ac.createBufferSource(), g = ac.createGain(), l = [g], T = (t || ac.currentTime) + at; b.buffer = buf(s); b.playbackRate.value = n === undefined ? r : 2 ** ((n + key() - (BASE[s] || 69)) / 12); g.gain.value = v; if (end) { g.gain.setValueAtTime(v, T + end * .6); g.gain.linearRampToValueAtTime(0, T + end); }
+    b.connect(g); g.connect(bus || pans[Math.round(Math.max(-1, Math.min(1, p)) * 2) + 2]); if (w) { const q = ac.createGain(); q.gain.value = w; g.connect(q); q.connect(bus ? musW : wet); l.push(q); } tidy(b, ...l); b.start(T); if (end) b.stop(T + end + .02);
   }
   // Glissade continue, pour ce qui monte ou qui tombe
-  function slide(f, to, d, { type = 'triangle', v = .15, at = 0, w = 0 } = {}) { const T = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); o.frequency.exponentialRampToValueAtTime(to, T + d); g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(v, T + .012); g.gain.exponentialRampToValueAtTime(.0001, T + d); o.connect(g); g.connect(out); if (w) g.connect(wet); o.start(T); o.stop(T + d + .02); }
+  function slide(f, to, d, { type = 'triangle', v = .15, at = 0, w = 0 } = {}) { const T = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); o.frequency.exponentialRampToValueAtTime(to, T + d); g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(v, T + .012); g.gain.exponentialRampToValueAtTime(.0001, T + d); o.connect(g); g.connect(out); if (w) g.connect(wet); tidy(o, g); o.start(T); o.stop(T + d + .02); }
   const duck = (q = .35, d = .5) => { const g = mus.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(MUS * q, t + .03); g.linearRampToValueAtTime(MUS, t + .05 + d); };
 
   // ---------- La gamme et les couleurs ----------
@@ -2282,9 +2295,11 @@ function map() {
     roll: (d = .95) => roll(d), curtain: (d = 1.05) => { roll(d); hit('swish', { r: .5, v: .3, at: d }); hit('crash', { v: .34, at: d + .02, w: .3 }); hit('kick', { v: .7, at: d + .02 }); chord([57, 64, 69, 72], 'brass', { v: .15, at: d + .02 }); sign(d + .08, 1.1, 3); },
     fart: (i = 0) => hit('fart' + i % 4, { r: .92 + Math.random() * .18, v: .8, p: [-.6, .6, -.3, .3][i % 4], w: .12 }), oink: (i = 0) => hit('oink', { r: [1, 1.2, .85, 1.35][i % 4], v: .5, p: [-.6, .6, -.3, .3][i % 4] }), shine: () => { for (let i = 0; i < 9; i++) ink(i % 4, 5 + i, { at: i * .05, v: .85, w: .8, p: any() }); }
   };
-  A.names = Object.keys(F); A.play = (n, ...a) => { if (!A.sound) return; try { init(); F[n]?.(...a); } catch (e) { A.err = n + ' ' + e.message; } };
+  A.names = Object.keys(F); A.play = (n, ...a) => { if (!A.sound) return; try { init(); if (awake()) F[n]?.(...a); } catch (e) { A.err = n + ' ' + e.message; } };
   A.mood = (l, b = false, z = A.zone) => { if (z !== A.zone || b !== boss || !level !== !l) step -= step % 16; level = l; boss = b; A.zone = z; };
   A.wake = () => { try { init(); } catch {} };
+  // iOS ne rend le son que si on le redemande pendant qu'un doigt se lève
+  for (const e of ['touchend', 'click']) root.addEventListener?.(e, () => { if (ac && ac.state !== 'running' && (A.sound || A.music) && performance.now() - asked > 300) try { init(true); } catch {} }, { capture: true, passive: true });
 
   // ---------- Musique ----------
   // Huit mesures de thème, puis huit mesures sans, pour ne pas lasser. Seize pas par mesure
@@ -2517,16 +2532,17 @@ function copy(t) { // copie, même là où le navigateur refuse le presse-papier
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(() => toast('Copié|Copied'), old); else old();
 }
 const buzz = n => { if (P.vib) try { navigator.vibrate?.(n); } catch {} };
-function apply() { document.documentElement.dataset.mode = P.mode; Object.assign(D.opt, { light: P.mode === 'light', symbols: P.sym, calm: P.calm, skin: P.skin, theme: P.theme, fx: P.fx }); D.cache.clear(); Snd.sound = P.sound; Snd.music = P.music; save(); }
+function apply() { document.documentElement.dataset.mode = P.mode; Object.assign(D.opt, { light: P.mode === 'light', symbols: P.sym, calm: P.calm, skin: P.skin, theme: P.theme, fx: P.fx }); D.forget(); Snd.sound = P.sound; Snd.music = P.music; save(); }
 
 // ---------- Navigation ----------
 const SCR = ['home', 'bots', 'ruee', 'duel', 'settings', 'profile', 'story', 'coll', 'shop'];
 let scr = 'home';
 function wipe() { if (P.calm) return; const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
+const PAGES = { home: () => home(), bots: () => bots(), ruee: () => ruee(), duel: () => people(), settings: () => settings(), profile: () => profile(), story: () => story(), coll: () => coll(), shop: () => boutique() };
 function show(n) {
   scr = n; fx.l = fx.l.filter(o => o.k === 'txt' && o.d > 2000); for (const s of SCR) { $(s).hidden = s !== n; $(s).classList.remove('in'); }
   if (!$('play').hidden) wipe(); $('play').hidden = true; void $(n).offsetWidth; $(n).classList.add('in'); scrollTo(0, 0); Snd.mood(0, false, n === 'story' && run ? run.zone : '');
-  ({ home, bots, ruee, duel: people, settings, profile, story: () => story(), coll, shop: boutique })[n]();
+  PAGES[n]();
 }
 // L'effet d'une pièce posée d'un coup, pour les menus : quatre colonnes de lumière tombent sur ce qu'on touche et des cubes sautent
 function slam(r, up = 170) { if (P.calm || !r?.width) return; const w = r.width / 4; HEX.slice(0, 4).forEach((c, i) => { const h = r.height + up * (.62 + (i * 5 + 3) % 4 * .13); fx.beam(r.left + i * w + 2, r.bottom - h, w - 4, h, c); fx.burst(r.left + (i + .3) * w, r.bottom - 4, c, 3, .6, 6); fx.burst(r.left + (i + .8) * w, r.bottom - 4, c, 2, .6, 5); }); }
@@ -2741,7 +2757,7 @@ function start(o) {
   $('oname').textContent = M.f?.og ? T(M.f.foe.n).split(' ')[0] : o.mode === 'bot' && !o.rush ? T(BOTS[o.bot].c || BOTS[o.bot].s) : M.name || ''; if (du) { const q = series[M.key] ||= [0, 0]; $('ser').textContent = o.rush ? '' : q[0] + ' : ' + q[1]; if (o.rush) $('ser').append(flamTag(P.ru.s)); }
   if (st) { $('bp').hidden = M.f.foe.rule !== 'copy'; if (M.f.foe.rule === 'copy') $('bp').replaceChildren(...[0, 1, 2, 3].map(i => { const b = el('i'); b.style.setProperty('--c', PC[i]); return b; })); items(); if (!C) { flash(T('« {q} »|"{q}"', { q: X.FOES[o.id].q }), 'say', '', 2300); setTimeout(() => M?.id === o.id && Snd.play('voice', o.id, T(X.FOES[o.id].q).length), 260);
       const tip = run.items.length && !P.seen.peek ? "Garde le doigt sur un objet pour savoir ce qu'il fait|Hold an item to see what it does" : M.g.pts.some(p => p) && (P.seen.keep || 0) < 3 ? "Tu gardes tes points d'un combat à l'autre|You keep your points from fight to fight" : ''; if (tip) { if (!run.items.length || P.seen.peek) P.seen.keep = (P.seen.keep || 0) + 1; const m = M; setTimeout(() => { if (M === m && !m.done && !(m.fl?.t > performance.now())) flash(tip, 'star', '', 3200); }, 2600); } } }
-  if (o.mode === 'duel') versus(meCard(), foeCard(o.peer), 1900); else if (o.mode === 'bot') { const i = o.rush && fam(o.rush), q = BOTS[o.bot]; versus(meCard(), o.rush ? { n: M.name, sub: T(CREW[i][0]), pic: 'ru' + i } : { n: T(q.s), pic: q.f }, 1250); } else if (two && run.floor < 2) versus(meCard(), foeCard(C.peer), 1500, '+'); else $('vs')?.remove();
+  if (o.mode === 'duel') versus(meCard(), foeCard(o.peer), 1900); else if (o.mode === 'bot') { const i = o.rush && fam(o.rush), q = BOTS[o.bot]; versus(meCard(), o.rush ? { n: M.name, sub: T(CREW[i][0]), pic: 'ru' + i } : { n: T(innerWidth < 400 && q.c || q.s), pic: q.f }, 1250); } else if (two && run.floor < 2) versus(meCard(), foeCard(C.peer), 1500, '+'); else $('vs')?.remove();
   { const ti = o.mode === 'duel' ? foeCard(o.peer).ti : ''; $('oti').hidden = !ti; $('oti').textContent = ti; }
   if (o.mode === 'blitz') $('scoB').textContent = P.bz?.d === today() ? T('Record |Best ') + T.num(P.bz.s) : ''; hud = {}; layout(); requestAnimationFrame(layout); if (tu) tuto(); Snd.wake(); Snd.heat = 0; Snd.mood(1, !!M.f?.foe.rule, st ? run.zone : ''); sync(true); coTell(true); tellMe();
 }
@@ -2976,7 +2992,7 @@ function useItem(i) { if (can() && M.f) M.f.item(i); }
 
 // ---------- Émotes ----------
 let emAt = 0;
-$('emos').replaceChildren(...D.EMO.map(([n], i) => { const b = el('button'), c = el('canvas'); b.dataset.tap = 'e'; b.dataset.e = i; D.emote(D.size(c, 56, 56), i, 56); b.setAttribute('aria-label', T(n)); b.append(c); return b; }));
+const emos = () => $('emos').replaceChildren(...D.EMO.map(([n], i) => { const b = el('button'), c = el('canvas'); b.dataset.tap = 'e'; b.dataset.e = i; D.emote(D.size(c, 56, 56), i, 56); b.setAttribute('aria-label', T(n)); b.append(c); return b; })); emos();
 function sendEmote(i) { $('emos').hidden = true; if (Date.now() - emAt < 1500) return; emAt = Date.now(); if (M) M.em = { i: emAt, k: i }; sync(true); coTell(true); emote(i, true); if (M?.og && Math.random() < .5) setTimeout(() => M?.og && emote([0, 1, 3, 5][Math.floor(Math.random() * 4)]), 900); }
 function emote(k, me) { if (!me && !P.emo) return; document.getElementById('bub')?.remove(); const c = el('canvas'); c.id = 'bub'; D.emote(D.size(c, 84, 84), k, 84); const p = $('play').getBoundingClientRect(), o = me ? $('board').getBoundingClientRect() : $('opp').getBoundingClientRect(); c.style.left = (me ? o.right - 96 : Math.max(4, o.right - 92)) - p.left + 'px'; c.style.top = (me ? o.top + 8 : o.top + 20) - p.top + 'px'; $('play').append(c); Snd.play('emote'); setTimeout(() => c.remove(), 1900); }
 
@@ -3049,7 +3065,7 @@ const Cine = (() => {
   // plans : [{ d: durée, say: texte, at: délai du texte, snd, draw(t ms, p 0..1), cards: [[démo, titre, texte, délai]] }]
   function play(key, shots, o = {}) {
     if (cur) cur.end(); const seen = !!P.seen[key], skip = o.skip === undefined ? seen : o.skip; Snd.wake(); Snd.mood(0); fit(); hold = 0; down = false; $('cine').hidden = false; sk.hidden = !skip; cap.textContent = ''; list.replaceChildren(); $('modal').hidden = true; for (const m of ['#duel', '#home']) document.activeElement?.blur?.();
-    return new Promise(ok => { cur = { shots, i: -1, t: 0, skip, end: () => { cur = null; P.seen[key] = 1; save(); $('cine').hidden = true; list.replaceChildren(); wipe(); ok(); } }; next(); });
+    return new Promise(ok => { cur = { shots, i: -1, t: 0, skip, end: () => { cur = null; P.seen[key] = 1; save(); $('cine').hidden = true; c.width = c.height = 0; w = 0; list.replaceChildren(); wipe(); ok(); } }; next(); });
   }
   function next() { const q = cur; q.i++; q.t = 0; q.said = 0; q.n = 0; if (q.i >= q.shots.length) return q.end(); const s = q.shots[q.i]; cap.textContent = ''; cap.style.setProperty('--lb', s.low || '13%'); list.replaceChildren(); list.style.setProperty('--lt', s.top || '50%'); if (s.snd) Snd.play(s.snd); q.text = s.say ? T(s.say) : ''; }
   function tick(now, dt) {
@@ -3116,7 +3132,7 @@ const Cine = (() => {
   A.pub = n => { const [id, z, a, b, k] = PUB[n % PUB.length], tag = 'Pub (pour rire)|Ad (just for fun)'; return play('pub', [
     { d: 4200, tag, snd: 'coin', say: b, at: 900, draw(t, p) { const g = bg(z, t, { g: .7 }); rays(w / 2, h * .45, t, .1); spr(id, w / 2 + Math.sin(t / 500) * 14, g + 5 - Math.abs(Math.sin(t / 230)) * 16, U() * 1.2, { r: Math.sin(t / 350) * .08 }); word(a, w / 2, h * .2, Math.min(40, w * .1), '#ffc21f', sg(p, .03, .1), 1.6 - .6 * back(sg(p, .03, .14))); } },
     { d: 3200, tag, snd: 'win', say: k, at: 300, draw(t, p) { rays(w / 2, h * .42, t, .22); spr(id, w / 2, h * .62, U() * 1.6, { k: 1 + Math.sin(t / 90) * .03 }); for (let i = 0; i < 5; i++) { const q = back(sg(p, .1 + i * .06, .25 + i * .06)); x.save(); x.translate(w * (.2 + i * .15), h * .2); x.scale(q, q); x.fillStyle = '#ffc21f'; x.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? 8 : 18, o = j * .628 - 1.57; x.lineTo(Math.cos(o) * r, Math.sin(o) * r); } x.fill(); x.restore(); } } }], { skip: false }); };
-  Object.assign(A, { tick, speed: 1, stop: () => cur && cur.end() }); Object.defineProperties(A, { on: { get: () => !!cur }, shot: { get: () => cur && [cur.i, cur.t] } }); return A;
+  Object.assign(A, { tick, fit, speed: 1, stop: () => cur && cur.end() }); Object.defineProperties(A, { on: { get: () => !!cur }, shot: { get: () => cur && [cur.i, cur.t] } }); return A;
 })();
 
 </script>
@@ -3606,11 +3622,27 @@ function hero(now, dt) {
   if (hit) hero.h = 1; hero.h = Math.max(0, (hero.h || 0) - dt / 160); x.drawImage(D.foe('mono', u, hero.h > .5), bx + hero.h * 8, by, u * 12, u * 11);
 }
 
+// ---------- Quand l'iPhone efface les images du jeu ----------
+// iOS dessine dans un programme à part. S'il manque de mémoire, ou au retour d'une autre appli, il peut le couper : toutes les images gardées en réserve deviennent vides d'un coup, sans prévenir la page.
+// La grille devient noire, et seul le contour des pièces se voit encore. On vérifie donc chaque seconde que des images témoins sont toujours là. Sinon, on redessine tout.
+const WIT = [280, 40].map(n => { const c = el('canvas'); c.width = c.height = n; return c; }), APPLE = /Apple/.test(navigator.vendor || '');
+const blank = c => { if (!c || !c.width) return false; try { const x = c.getContext('2d'); return !!x && x.getImageData(c.width >> 1, c.height >> 1, 1, 1).data[3] < 128; } catch { return false; } };
+const lost = () => WIT.some(blank) || APPLE && !$('play').hidden && (blank(V.bg) || blank(V.lay));
+function renew() {
+  for (const c of WIT) { c.width = c.width; const x = c.getContext('2d'); if (x) { x.fillStyle = '#17131f'; x.fillRect(0, 0, c.width, c.height); } } if (!renew.n++) return; // la première fois, on peint seulement les témoins
+  D.forget(V); Scene.forget(); Obj.forget(); shades.clear(); ways.ok = 0; hw = 0; fx.fit(); emos(); if (Cine.on) Cine.fit();
+  if (!$('play').hidden) { layout(); if (M?.mode === 'story') items(); hud.gd = undefined; const f = $('ser').querySelector('.flt'); if (f && M?.rush) f.replaceWith(flamTag(P.ru.s)); return; }
+  const n = run?.node, y = scrollY; if (scr === 'ruee') { const c = $('wall')?.querySelector('canvas'); if (c) { WL.x = D.size(c, WL.w, WL.h); wall(); pickBot(WL.sel || ruNext(), true); const o = $('ruO').querySelector('canvas'); if (o) D.cube(D.size(o, 14, 14), 4, 0, 0, 14, 'or'); } } else if (scr !== 'story' || !going && !Cine.on && (!run || !n || n.loot || n.t === 's')) { PAGES[scr](); scrollTo(0, y); }
+}
+renew.n = 0; renew(); let eye = 0, quick = 0, bad = 0, gone = false;
+function veille(now) { if (now < eye) return; const l = gone || lost(); gone = false; bad = l ? bad + 1 : 0; eye = now + (l ? Math.min(8000, 250 * 2 ** bad) : quick > 0 ? 250 : 1000); if (quick > 0) quick--; if (l) renew(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { eye = 0; quick = 8; } }); addEventListener('pageshow', () => { eye = 0; quick = 8; }); addEventListener('contextrestored', () => { gone = true; eye = 0; }, true); // Android, lui, prévient
+
 // ---------- Boucle ----------
 let prev = performance.now();
 const set = (k, v, f) => { if (hud[k] !== v) { hud[k] = v; f(v); } };
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(100, now - prev); prev = now; if (Cine.on) { Cine.tick(now, dt); if (C) coTell(); return; } const playing = M && !$('play').hidden;
+  requestAnimationFrame(frame); const dt = Math.min(100, now - prev); prev = now; veille(now); if (Cine.on) { Cine.tick(now, dt); if (C) coTell(); return; } const playing = M && !$('play').hidden;
   if (run?.speed && (playing ? M.mode === 'story' && !M.paused && !M.done : scr === 'story' && $('modal').hidden && !document.hidden)) { run.speed.t += dt; const c = $('chr'); if (c && !playing) c.textContent = time(run.speed.t); }
   if (C && Date.now() - C.alive > 20000) coGone();
   if (playing) {
