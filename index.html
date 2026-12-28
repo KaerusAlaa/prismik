@@ -208,7 +208,7 @@ input[type=text]{height:50px;border:2px solid var(--line);border-radius:10px;bac
   </ul></section>
   <button class="btn" id="retuto" data-t="Refaire le tutoriel|Replay the tutorial"></button>
   <button class="btn" id="reintro" data-t="Revoir l'introduction de l'histoire|Watch the story intro again"></button>
-  <p class="dim" data-t="Prismik, version 4.5.3. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.5.3. The game updates itself whenever it has a connection."></p>
+  <p class="dim" data-t="Prismik, version 4.5.4. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.5.4. The game updates itself whenever it has a connection."></p>
 </main>
 <main id="profile" class="scr" hidden>
   <div class="head"><button class="sq" data-go="home" data-tl="Retour|Back"></button><h2 id="pfT"></h2></div>
@@ -424,7 +424,7 @@ button.card:active:not(:disabled){transform:scale(.96)}
 .dn{transform:scale(.88)!important}
 #sco{color:var(--ink);font-size:16px}
 #play.low::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 12px #ff4655a0;animation:orb0 .5s infinite alternate}
-#powers{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#powers{flex:none;margin:var(--bas,0px) 0 calc(var(--bas,0px)*-1);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #powers button{display:grid;justify-items:center;gap:2px;font-size:13px;line-height:1.1;font-weight:700;color:var(--dim);transition:transform .1s;min-height:50px}
 .orb{position:relative;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:repeating-conic-gradient(var(--bg) 0 8deg,#0000 8deg calc(360deg/var(--n))),conic-gradient(var(--c) calc(var(--p)*360deg),var(--up2) 0)}
 .orb::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--up)}
@@ -2725,8 +2725,13 @@ function gains() { const l = fresh.splice(0); if (!l.length) return []; const d 
 let M = null, cell = 24, cb, co, cn, ch, ca, R = null, trauma = 0, nudge = 0, hud = {}; const V = D.newView(), series = {}, PW = $('powers');
 function orbs(st) { PW.replaceChildren(...NAMES.map((n, i) => { const p = st && i < 4 ? X.POWERS[run.pow[i]] : null, b = el('button'), o = el('span', 'orb'); b.dataset.tap = 'p'; b.dataset.p = i; b.style.setProperty('--c', PC[i]); o.append(ico(p ? p.i : PI[i])); b.append(o, el('span', '', p ? p.n : n)); return b; })); }
 const powName = i => T(M?.f && i < 4 ? X.POWERS[M.rn.pow[i]].n : NAMES[i]);
+// iPhone, jeu ouvert depuis l'écran d'accueil et tenu droit : iOS enlève souvent une bande en bas (de la hauteur de l'encoche), et la marge de sa barre compte alors double. Les pouvoirs descendent dans cette marge en trop, loin du pouce qui tourne les pièces ; la grille ne bouge pas. Partout ailleurs : rien ne change
+function bas() {
+  const e = $('play'), q = getComputedStyle(e), t = parseFloat(q.paddingTop) - 6, b = parseFloat(q.paddingBottom) - 6, h = e.offsetHeight, ici = navigator.standalone && /iPhone/.test(navigator.userAgent) && h > e.offsetWidth && b > 0;
+  e.style.setProperty('--bas', (!ici ? 0 : t > 20 && screen.height - h > t - 6 ? Math.min(22, b) : Math.min(14, b * .42)) + 'px');
+}
 function layout() {
-  if ($('play').hidden) return; const st = M?.mode === 'story', wide = innerWidth > 560, d = Math.min(3, devicePixelRatio || 1), pw = $('play').clientWidth;
+  if ($('play').hidden) return; bas(); const st = M?.mode === 'story', wide = innerWidth > 560, d = Math.min(3, devicePixelRatio || 1), pw = $('play').clientWidth;
   if (st) { // l'arène prend la place qui reste une fois la grille à sa taille maximum, jamais l'inverse
     const bx = M.f.foe.rule === 'copy' ? 7 : 0, A = $('arena'), a = A.style, q = $('ask').style, sat = -6 - (parseFloat(getComputedStyle(A).marginTop) || -6); a.setProperty('--bp', bx + 'px'); a.height = 76 + bx + sat + 'px'; const r = $('mid').getBoundingClientRect(), need = Math.floor((r.width - (wide ? 116 : 68) - 17) / W * d) / d * VH + 4, ah = Math.floor(clamp(76 + bx + r.height - need, 76 + bx, 118)) + sat;
     ca = D.size($('arC'), pw, ah, 2); ca.w = pw; ca.h = ah; ca.sat = sat; ca.bx = bx; a.height = ah + 'px'; A.className = ah - sat > 101 ? 'tall' : ''; const s = spots(); a.setProperty('--l', s.x0 - 6 + 'px'); a.setProperty('--r', pw - s.x1 - 4 + 'px'); q.width = s.z + 22 + 'px'; q.height = s.gy - sat - 4 + 'px'; q.right = '4px'; q.top = sat + 4 + 'px';
