@@ -4,13 +4,13 @@
 
 # Prismik
 
-**Clear rows to attack. Match colours to earn powers.**
+**Clear rows to attack. Match colours to earn powers. Build your own bosses.**
 
 A fast falling-block versus game for your phone. No account, no forced ads, no pay-to-win.
 
 ### [▶ Play now](https://kaerusalaa.github.io/prismik/)
 
-<img src="docs/menu.png" width="23%" alt="Main menu"> <img src="docs/duel.png" width="23%" alt="A versus match"> <img src="docs/rush.png" width="23%" alt="Bot Rush, a wall of 101 bots to beat"> <img src="docs/story.png" width="23%" alt="A Story fight">
+<img src="docs/menu.png" width="18%" alt="Main menu"> <img src="docs/duel.png" width="18%" alt="A versus match"> <img src="docs/workshop.png" width="18%" alt="The Workshop, where you build and share bosses"> <img src="docs/story.png" width="18%" alt="A Story fight"> <img src="docs/rush.png" width="18%" alt="Bot Rush, a wall of 101 bots to beat">
 
 </div>
 
@@ -31,14 +31,24 @@ A fast falling-block versus game for your phone. No account, no forced ads, no p
 
 ## Game modes
 
-- **Story**: pick your path, fight rivals and bosses, collect relics and items. Solo or co-op.
-- **With friends**: online duels. Swap 5-letter codes once and you're set.
+- **Story**: pick your path, fight rivals and bosses, collect relics and items.
+- **Co-op Story**: two boards, one boss. Your run is saved at every floor, one save per friend, so you can stop any time and pick it up together later.
+- **Speedrun**: the same course for everyone, with a new one every Monday.
+- **With friends**: online duels. Swap 5-letter codes once and you're set. A short network cut only pauses the match.
+- **The Workshop**: make your own boss, then dare your friends to beat it.
 - **Bot Rush**: 101 bots in a row, each a little stronger than the last. Same rules as a duel, nothing carries over, and your progress is saved. Every win in a row feeds your flame, one loss puts it out.
 - **Versus a bot**: five levels, from Super Easy to Impossible.
 - **Daily challenge**: 2 minutes, one score, and the same pieces for everyone that day. Here, powers give you time or points, and the Star is worth 3,000.
-- **Speedrun**: the same weekly course for everyone.
 
 Three daily goals also earn you 10 prismors each, the in-game currency you spend in the shop.
+
+## The Workshop
+
+1. **Draw it**: pixel by pixel, from a photo (the background is removed for you), or start from a random monster.
+2. **Give it a fight**: up to 8 attacks played in order, a power, a rage phase, its own voice and scenery. The game plays the fight by itself to rate how hard it is.
+3. **Share it**: as a message, a code or a picture card. No account, no server.
+
+There is also a new boss every day, 8 ready-made bosses to fight, and the Tower, where you face them all in a row.
 
 ## Controls
 
@@ -55,10 +65,16 @@ Three daily goals also earn you 10 prismors each, the in-game currency you spend
 1. Open the [game link](https://kaerusalaa.github.io/prismik/) in Safari.
 2. Tap **Share**, then **Add to Home Screen**.
 
-After the first visit, the solo modes also work offline. The game updates itself when you are online, and versions 4.4 and later can play together.
+After the first visit, the solo modes also work offline. The game updates itself when you are online. Versions 4.4 and later can play together, and resuming a co-op run needs 4.6 on both phones.
 
 ## Under the hood
 
 Plain JavaScript and canvas, with no framework or game engine. Graphics, music and sound effects are generated in code. The game is in English and French and follows your phone's language.
 
-This repository holds the built web version: `index.html` is the whole game. `version.json` lets the Android app update itself.
+This repository holds the built web version:
+
+- `index.html` is the whole game.
+- `oeil.js` finds the subject in a photo for the Workshop. It only loads the first time you pick a photo, runs on your phone, and never sends the picture anywhere.
+- `version.json` lets the Android app update itself.
+
+Third-party parts: [U²-Net](https://github.com/xuebinqin/U-2-Net) small model (Apache 2.0), [PeerJS](https://peerjs.com/) (MIT), and the Unbounded and Rubik fonts (SIL OFL). Their licences are in [`licenses`](licenses).
