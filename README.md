@@ -34,7 +34,7 @@ A fast falling-block versus game for your phone. No account, no forced ads, no p
 - **Story**: pick your path, fight rivals and bosses, collect relics and items.
 - **Co-op Story**: two boards, one boss. Your run is saved at every floor, one save per friend, so you can stop any time and pick it up together later.
 - **Speedrun**: the same course for everyone, with a new one every Monday.
-- **With friends**: online duels. Swap 5-letter codes once and you're set. A short network cut only pauses the match.
+- **With friends**: online duels. Swap 5-letter codes once and you're set. A short network cut only pauses the match, and an invitation never interrupts a game: it shows up when your friend is done.
 - **The Workshop**: make your own boss, then dare your friends to beat it.
 - **Bot Rush**: 101 bots in a row, each a little stronger than the last. Same rules as a duel, nothing carries over, and your progress is saved. Every win in a row feeds your flame, one loss puts it out.
 - **Versus a bot**: five levels, from Super Easy to Impossible.
@@ -65,7 +65,7 @@ There is also a new boss every day, 8 ready-made bosses to fight, and the Tower,
 1. Open the [game link](https://kaerusalaa.github.io/prismik/) in Safari.
 2. Tap **Share**, then **Add to Home Screen**.
 
-After the first visit, the solo modes also work offline. The game updates itself when you are online. Versions 4.4 and later can play together, and resuming a co-op run needs 4.6 on both phones.
+After the first visit, the solo modes also work offline. The game updates itself when you are online. Versions 4.4 and later can play together, and resuming a co-op run needs 4.6 or later on both phones.
 
 ## Under the hood
 

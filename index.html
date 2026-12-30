@@ -116,6 +116,7 @@ input[type=text]{height:50px;border:2px solid var(--line);border-radius:10px;bac
 .voy.on{color:var(--b3)}.voy.on::before{box-shadow:0 0 0 4px #1fd47a33}.voy.off{color:var(--b2)}.voy.off::before{box-shadow:0 0 0 4px #ff465533}.voy.wait::before{animation:blink .6s steps(2,jump-none) infinite}
 [data-mode=light] .voy.on{color:#0b7f45}[data-mode=light] .voy.off{color:#c8202f}
 .voy+.dim:empty{display:none}
+.rows li.att{box-shadow:inset 0 0 0 2px var(--gold)}.att .fr b::before,.tag.att::before{background:var(--gold)!important;animation:blink .7s steps(2,jump-none) infinite}.tag.att{top:6px;right:6px;max-width:calc(100% - 12px);overflow:hidden;white-space:nowrap}.tag.att::before{flex:none}
 .join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .join input{text-transform:uppercase;letter-spacing:.18em;font-weight:700}
 .join input::placeholder{letter-spacing:0;text-transform:none;font-weight:500}
@@ -217,7 +218,7 @@ input[type=text]{height:50px;border:2px solid var(--line);border-radius:10px;bac
   </ul></section>
   <button class="btn" id="retuto" data-t="Refaire le tutoriel|Replay the tutorial"></button>
   <button class="btn" id="reintro" data-t="Revoir l'introduction de l'histoire|Watch the story intro again"></button>
-  <p class="dim" id="vers" data-t="Prismik, version 4.6. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.6. The game updates itself whenever it has a connection."></p>
+  <p class="dim" id="vers" data-t="Prismik, version 4.6.1. Le jeu se met à jour tout seul quand il y a du réseau.|Prismik, version 4.6.1. The game updates itself whenever it has a connection."></p>
 </main>
 <main id="profile" class="scr" hidden>
   <div class="head"><button class="sq" data-go="home" data-tl="Retour|Back"></button><h2 id="pfT"></h2></div>
@@ -602,6 +603,7 @@ textarea{font:500 16px/1.4 ui-monospace,Menlo,Consolas,monospace;color:inherit;h
 #box h2{font-size:25px;overflow-wrap:anywhere}
 #vers{touch-action:manipulation}#ips{position:fixed;left:50%;top:calc(var(--sat) + 1px);transform:translateX(-50%);z-index:99;background:#000c;color:#fff;font:700 11px/16px Rubik,sans-serif;padding:0 8px;border-radius:8px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 #box{position:relative;z-index:1}#revT{min-height:1.45em}
+#dem{position:sticky;top:0;z-index:2;display:grid;gap:3px;background:var(--c);color:#17131f;border-radius:14px;padding:12px 14px 14px;box-shadow:inset 0 -5px 0 #0003,0 0 0 9px var(--bg);animation:dem .32s cubic-bezier(.2,1.5,.4,1)}#dem b{font:900 16px/1.25 Unbounded,sans-serif;overflow-wrap:anywhere}#dem>span{font-size:14.5px;font-weight:500;line-height:1.3}#dem>span:empty{display:none}#dem::before{content:"";position:absolute;inset:-24px -9px auto;height:20px;background:var(--bg)}#dem .deux{grid-template-columns:minmax(0,1fr) auto}#dem .btn{font-size:clamp(13px,3.9vw,15px)}#dem .vide{white-space:nowrap;padding-inline:clamp(8px,3.4vw,14px)}@keyframes dem{from{opacity:0;transform:translateY(-14px) scale(.96)}}
 .rays{position:fixed;left:50%;top:40%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;animation:spin 26s linear infinite,rin .6s}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes rin{from{opacity:0}}
 #box.won>h2,#unv h2{background:linear-gradient(100deg,var(--lt) 42%,#fff 50%,var(--lt) 58%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.7s linear infinite}
@@ -2916,8 +2918,8 @@ function map() {
   // Le héros saute de case en case le long du chemin
   const put = (x, y) => { tk.style.transform = `translate(${x - 27}px,${y - 29}px)`; }; tk.id = 'tokn'; D.size(tk, 54, 49.5).drawImage(D.foe('h_' + run.hero, 4.5), 0, 0, 54, 49.5); put(...at(...cur)); m.append(tk);
   function walk(a, r) {
-    tk.dataset.go = 1; mapY = scrollY; const p = roads[a.l], n = p.getTotalLength(), t0 = performance.now(), d = P.calm ? 1 : 640; let hop = 0; Snd.play('step');
-    (function go(t) { if (!m.isConnected || !run) return; const q = clamp((t - t0) / d, 0, 1, 0), e = q * q * (3 - 2 * q), o = p.getPointAtLength(n * e); put(o.x, o.y - Math.abs(Math.sin(q * Math.PI * 3)) * 16); if (Math.floor(q * 3) > hop) { hop++; Snd.play('step'); } if (q < 1) requestAnimationFrame(go); else if (!run.node) { m.children && b4(a); enter(r, a); } })(t0);
+    const moi = run; tk.dataset.go = 1; mapY = scrollY; const p = roads[a.l], n = p.getTotalLength(), t0 = performance.now(), d = P.calm ? 1 : 640; let hop = 0; Snd.play('step');
+    (function go(t) { if (!m.isConnected || run !== moi) return void delete tk.dataset.go; const q = clamp((t - t0) / d, 0, 1, 0), e = q * q * (3 - 2 * q), o = p.getPointAtLength(n * e); put(o.x, o.y - Math.abs(Math.sin(q * Math.PI * 3)) * 16); if (Math.floor(q * 3) > hop) { hop++; Snd.play('step'); } if (q < 1) requestAnimationFrame(go); else if (!run.node) { m.children && b4(a); enter(r, a); } })(t0);
   }
   const b4 = a => { const b = [...m.querySelectorAll('.open')].find(q => q.style.cssText.includes(TYP[a.t][1].slice(1))); if (b) b.classList.add('hit'); };
   const who = !C ? run.floor % 2 ? 'Touche une case sombre pour savoir ce que c\'est.|Tap a dark tile to find out what it is.' : 'Choisis ta route parmi les cases entourées.|Pick your way among the circled tiles.' : C.host ? wait ? T('On attend {n}.|Waiting for {n}.', { n: C.name }) : "C'est toi qui choisis la route.|You choose the way." : T('{n} choisit la route.|{n} chooses the way.', { n: C.name });
@@ -3216,7 +3218,7 @@ function map() {
   N.watch = l => { watch = [...new Set(l)].slice(0, 60); if (N.mode === 'web') { relays.forEach(r => { r.sync(); if (r.on) for (const c of watch) if (!known.has(c)) r.pub(TOP + c + '/i', { f: N.code, k: 'hi' }); }); if (needPeer) dial(); } else if (N.mode === 'room') roomIn(); };
   N.raw = c => known.get(c); // ses dernières nouvelles, même vieilles
   N.who = c => { const k = known.get(c); return k && k.s !== 'off' && clock() - k.at < 25000 ? k : null; };
-  N.mail = (to, o) => { const m = { f: N.code, i: clock().toString(36) + (mailN++), ...o }; if (N.mode === 'room') { box = [...box.filter(x => clock() - x.at < 9000 && !(x.to === to && x.k === m.k && x.id === m.id)), { ...m, to, at: clock() }].slice(-8); room.presence({ mx: box }); } else { if (o.k !== 'inv') post = [...post, { to, m, at: clock() }].slice(-6); all(to, m); } return m.i; }; // gardé 12 s : si la ligne vient de tomber, il repart avec la suivante
+  N.mail = (to, o) => { const m = { f: N.code, i: clock().toString(36) + (mailN++), ...o }; if (N.mode === 'room') { box = [...box.filter(x => clock() - x.at < 9000 && !(x.to === to && x.k === m.k && x.id === m.id)), { ...m, to, at: clock() }].slice(-8); room.presence({ mx: box }); } else { if (o.k !== 'inv' && o.k !== 'att') post = [...post, { to, m, at: clock() }].slice(-6); all(to, m); } return m.i; }; // gardé 12 s : si la ligne vient de tomber, il repart avec la suivante
   // L'heure de naissance de chaque partie : chez l'autre, un vieux message ne passe jamais devant ceux de la partie d'après. Elle doit donc rester la même, même quand on lui redit la fin d'une ancienne partie
   const nes = new Map(), ne = m => { if (!nes.has(m)) { nes.set(m, clock()); if (nes.size > 60) nes.delete(nes.keys().next().value); } return nes.get(m); };
   // État de ma partie envoyé à un joueur. m = identifiant de la partie. Seul ce qui change part, jusqu'à ce que l'autre confirme l'avoir reçu.
@@ -3243,7 +3245,7 @@ function map() {
   function roomIn() {
     const l = [], vus = new Map(); for (const p of room._r.peers()) { if (p.sameTab) continue; const q = p.presence || {}, c = String(q.c || ''); if (/^[A-Z]{5}$/.test(c) && c !== N.code) l.push([c, q]); }
     for (const [c, q] of l) { const n = (q.g && q.g.to === N.code ? 2 : 0) + (known.get(c)?.b === q.b ? 1 : 0), z = vus.get(c); if (!z || n > z.n) vus.set(c, { q, n }); } // la page ouverte deux fois chez lui : on suit celle où il joue avec moi
-    for (const [c, { q }] of vus) if (watch.includes(c)) { const s = { c, b: q.b, v: q.v, n: q.n, s: q.s, lv: q.lv, ti: q.ti, rec: q.rec, h: 0 }, k = known.get(c), a = JSON.stringify(s); known.set(c, { ...s, at: clock(), sig: a }); if (!k || k.sig !== a || clock() - k.at > 9000) N.onStatus(c); }
+    for (const [c, { q }] of vus) if (watch.includes(c)) { const s = { c, b: q.b, v: q.v, w: q.w, n: q.n, s: q.s, lv: q.lv, ti: q.ti, rec: q.rec, h: 0 }, k = known.get(c), a = JSON.stringify(s); known.set(c, { ...s, at: clock(), sig: a }); if (!k || k.sig !== a || clock() - k.at > 9000) N.onStatus(c); }
     for (const [c, q] of l) { if (Array.isArray(q.mx)) for (const m of q.mx) if (m && m.to === N.code) got('room', TOP + N.code + '/i', { ...m, f: c }); const g = q.g; if (g && g.to === N.code) got('room', TOP + N.code + '/i', { f: c, k: 'g', m: g.m, b: g.b, q: g.q, u: 1, d: g.st, a: g.a }); }
   }
   async function roomUp() { const r = await root.claude.use('room'); if (!r) return false; let mine = {}; room = { _r: r, presence: p => { mine = { ...mine, ...p }; for (const k in mine) if (mine[k] === null || mine[k] === undefined) delete mine[k]; r.presence(p).catch(() => {}); } }; N.mode = 'room'; room.presence({ c: N.code, b: t0, ...me });
@@ -3439,7 +3441,7 @@ function ways() {
   const x = pic('wDuel', [['h_macon', 6, 4], ['h_lame', 96, 4, 1]]); x.font = '900 17px Unbounded,sans-serif'; x.textAlign = 'center'; x.fillStyle = '#17131f'; x.fillText('VS', 75, 40); pic('wCoop', [['h_macon', 0, 3.5], ['h_lame', 37, 3.5], ['mono', 92, 4.6]]);
 }
 // Première visite : l'histoire se raconte avant de choisir son personnage
-async function goStory() { if (!cases.n && !P.seen.intro) await Cine.intro(); menu(); }
+async function goStory() { if (!cases.n && !P.seen.intro) await Cine.intro(); if (!M && !C) menu(); } // un ami a pu accepter mon invitation pendant l'introduction
 
 function home() {
   const v = lev(P.xp), d = day(); $('lvN').textContent = v.l; $('lvT').textContent = T('Niveau {n}|Level {n}', { n: v.l }); $('lvB').style.width = v.x / v.n * 100 + '%'; compte();
@@ -3566,7 +3568,7 @@ async function watchAd() { if (!adLeft()) return; const n = P.ad.d === today() ?
 // Un bouton : [texte, action, principal, id]. Avec un id, la fenêtre reste ouverte quand on le touche
 function modal(title, body, btns) {
   const b = $('box'); b.classList.remove('won'); $('modal').querySelector('.rays')?.remove(); b.replaceChildren(el('h2', '', title), ...body); btns.forEach(([t, f, main, id], i) => { const x = el('button', 'btn' + (main ? ' main' : ''), t); if (id) x.id = id; x.onclick = () => { if (!id) $('modal').hidden = true; f(); }; b.append(x); if (!i && main) setTimeout(() => x.focus({ preventScroll: true })); });
-  $('modal').hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; b.scrollTop = 0;
+  $('modal').hidden = false; livrer(true); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; b.scrollTop = 0; // livrer : un ami m'a invité pendant ma partie, c'est le moment de le dire
 }
 // XP et prismors gagnés, avec la barre qui monte
 function xpGain(n, g = 0) {
@@ -3606,7 +3608,7 @@ const at = (x, y) => [R.left + (x + .5) * cell, R.top + (y - HIDDEN + .5) * cell
 const bump = e => { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); setTimeout(() => e.classList.remove('bump'), 260); }, shake = n => { if (!P.calm) trauma = Math.min(1, trauma + n); };
 
 function start(o) {
-  const st = o.mode === 'story', own = o.own; if (!own) { Atelier.stop(); if (run?.atelier) run = null; } if (inviteTo && o.mode !== 'duel') cancelInvite(true); M = { ...o, count: 2400, done: false, atk: [], seq: 0, seen: 0, opV: '', sil: 0, okT: 0, cutT: 0, pz: 0, cut: false, wq: [], b0: o.peer && Net.raw(o.peer)?.b, last: [], stop: 0, foeA: { x: 0, hit: 0, tk: null, die: 0 }, heroA: { hit: 0, hop: 0 }, gem: 0 }; keys.clear(); dropFingers(); Object.assign(V, D.newView());
+  const st = o.mode === 'story', own = o.own; if (!own) { Atelier.stop(); if (run?.atelier) run = null; } if (o.mode !== 'duel') lacher(); M = { ...o, count: 2400, done: false, atk: [], seq: 0, seen: 0, opV: '', sil: 0, okT: 0, cutT: 0, pz: 0, cut: false, wq: [], b0: o.peer && Net.raw(o.peer)?.b, last: [], stop: 0, foeA: { x: 0, hit: 0, tk: null, die: 0 }, heroA: { hit: 0, hop: 0 }, gem: 0 }; keys.clear(); dropFingers(); Object.assign(V, D.newView());
   if (st) { M.rn = run; M.f = new S.Fight(run, o.id, onEv, { v: o.v, soft: run.first && run.floor <= 1, co: C ? { me: C.host ? 0 : 1, send: coSend, height: () => clamp(C.Q?.me?.h, 0, H, 0), down: () => !!C.Q?.me?.down } : null }); M.g = M.f.g; M.count = C ? 1800 : own ? 1500 : 1100; if (C) { M.name = C.name; M.key = null; } }
   else if (o.mode === 'blitz') { M.jour = today(); M.g = new Game(M.jour, { th: 4, wipe: true }, onEv); M.left = 120000; M.score = 0; M.dbl = 0; M.count = 1650; }
   else if (o.mode === 'tuto') { M.g = new Game(11, { th: 4, wipe: true }, onEv); M.count = 0; M.step = 0; M.n = 0; M.og = new Game(12, { th: 4, wipe: true }, () => {}); M.og.rise(3); M.b = new Bot(M.og, 2600, .25); M.b.powers = () => {}; M.name = T('Cobaye|Dummy'); }
@@ -3723,7 +3725,7 @@ function finish(won, why) {
     if (M !== m) return; const won = m.won; m.fini = 1; Snd.play(won ? 'win' : 'lose'); if (!m.rush) $('ser').textContent = q[0] + ' : ' + q[1]; bump($('ser')); if (won) { add('win'); if (!bot) add('online'); if (!full) { const [x, y] = mid($('opp')); fx.burst(x, y, D.COL[2], 26, 1.6, 9); fx.ring(x, y, '#fff', 120); } party(); } else shake(.8); if (m.og && P.emo) emote(won ? 3 : 0);
     fx.text(...at(4.5, 10), won ? 'GAGNÉ|YOU WIN' : 'PERDU|YOU LOSE', won ? '#ffc21f' : '#ff8a94', Math.min(44, cell * 1.6), 1200);
   }, wait ? wait - 300 : won ? 0 : 420);
-  setTimeout(async () => { if (M !== m || m.asked) return; if (m.rush) return ruShow(m); await unveil(); if (M === m && !m.asked) bilan(m); }, wait + (won ? 850 : 1150));
+  setTimeout(async () => { if (M !== m) return; if (m.rush) return ruShow(m); await unveil(); if (M === m) bilan(m); }, wait + (won ? 850 : 1150));
 }
 // La fenêtre de fin : le score, ce qu'on gagne, et de quoi recommencer
 const gain = m => [(m.won ? 45 : 18) + Math.min(60, m.g.lines), m.mode === 'bot' ? m.won ? BOTS[m.bot].g : 3 : m.won ? 14 : 7]; // XP, prismors
@@ -4190,7 +4192,7 @@ function ruEnd(m, won) {
 async function ruShow(m) {
   const o = m.res, k = o.k, xp = xpGain((o.won ? 45 : 18) + Math.min(60, m.g.lines), o.gem); o.big = fresh.filter(isBig); fresh = fresh.filter(i => !isBig(i)); o.more = gains();
   if (o.won) { o.xp = xp; o.title = k > 100 ? "Tu as battu la Machine|You beat the Machine" : T('Bot {n} battu !|Bot {n} beaten!', { n: k }); RES = o; tellMe(); return quit('ruee'); }
-  if (o.big.length) { await unveil(o.big.splice(0)); if (M !== m || m.asked) return; }
+  if (o.big.length) { await unveil(o.big.splice(0)); if (M !== m) return; }
   const bar = el('span', 'bar'), f = el('i'), near = o.hi > 13, s = el('div', 'stats'), pm = g => Math.round(g.pieces / Math.max(5, g.time / 1000) * 60); s.append(stat('Tes lignes|Your rows', m.g.lines), stat('Tes pièces par minute|Your pieces a minute', pm(m.g)), stat('Les siennes|Its own', pm(m.og))); bar.style.cssText = 'height:14px;--c:var(--b2)'; f.style.width = '0%'; bar.append(f); setTimeout(() => { f.style.width = o.hi / VH * 100 + '%'; }, 200);
   // la flamme s'éteint sous tes yeux
   const fl = []; if (o.out) { const d = el('div', 'flm'), t = el('div'), c = foyer(o.out, 80), b = el('b', 'num', String(o.out)), q = el('span', '', T(o.out > 1 ? "victoires d'affilée|wins in a row" : "victoire d'affilée|win in a row")); t.append(b, q); d.append(c, t); fl.push(d); setTimeout(() => { if (!c.isConnected) return; souffle(c, b, o.out); setTimeout(() => { q.textContent = T(o.out >= P.ru.m && o.out > 1 ? "Flamme éteinte. C'était ton record : {n}.|Your flame is out. That was your record: {n}." : 'Flamme éteinte. Ton record : {m}.|Your flame is out. Your record: {m}.', { n: o.out, m: P.ru.m }); }, FIN + 180); }, 520); }
@@ -4308,7 +4310,7 @@ const barre = (a, b) => { const s = el('span', 'bar'), i = el('i'); i.style.widt
 
 // ---------- Le menu : trois portes ----------
 function menu() { if (run && !C) { saveRun(); run = null; } voie = ''; show('story'); }
-const vers = k => { voie = k; show('story'); }, reprendre = k => { run = cases[k]; voie = k === 'd' ? 'c' : k; show('story'); };
+const vers = k => { voie = k; show('story'); }, reprendre = k => { lacher(); run = cases[k]; voie = k === 'd' ? 'c' : k; show('story'); };
 function porte(k, t, d, c, f, jeu, h, large) { // jeu : la partie gardée, s'il y en a une. h : hauteur de l'image
   const b = el(jeu ? 'div' : 'button', 'porte' + (large ? ' grande' : '')), e = el('div', 'bande'); b.dataset.k = k; b.style.setProperty('--c', c); e.append(el('h2', '', t), el('span', '', d)); b.append(toile(h, f, large ? 0 : Math.floor((large_() - 12) / 2)), e);
   if (!jeu) { b.onclick = () => vers(k); return b; } const r = el('div', 'deux'), go = el('button', 'btn fort', 'Reprendre|Resume'), neuf = el('button', 'btn vide', large ? 'Nouvelle partie|New run' : null), z = jeu.speed ? 's' : jeu.duo ? 'd' : 'n'; go.onclick = () => reprendre(z); if (!large) { neuf.append(ico('neuf')); neuf.setAttribute('aria-label', T('Nouvelle partie|New run')); }
@@ -4341,7 +4343,7 @@ function coop() {
     const u = el('ul', 'rows'), li = el('li'), a = el('div', 'fr'), z = el('div'), go = el('button', 'btn', 'Reprendre|Resume'); go.style.setProperty('--c', 'var(--b3)'); go.onclick = () => reprendre('d'); a.append(el('b', '', 'Continuée en solo|Carried on solo'), el('span', '', T('Étage {n}, {h} PV|Floor {n}, {h} HP', { n: Math.max(1, d.floor), h: d.hp })));
     z.append(go, petitBt('bin', 'Supprimer cette partie|Delete this run', () => modal('Supprimer cette partie ?|Delete this run?', [el('p', '', T('Celle que tu as continuée seul, étage {n}.|The one you carried on solo, floor {n}.', { n: Math.max(1, d.floor) }))], [['Garder|Keep', () => {}, 1], ['Supprimer|Delete', () => { ranger('d', null); coop(); }]]))); li.append(a, z); u.append(li); u.id = 'seul'; seul.push(u);
   }
-  page(entete('Coop|Co-op', () => { cancelInvite(true); menu(); }), regles(REGLES.c), ...seul, el('h3', '', 'Avec qui ?|Who with?'), v, n, l, b, el('p', 'dim', 'Pas le temps de finir ? Votre partie est gardée à chaque étage, et vous la reprenez à deux quand vous voulez.|No time to finish? Your run is saved at every floor, and you can pick it up together any time.')); equipe();
+  page(entete('Coop|Co-op', menu), regles(REGLES.c), ...seul, el('h3', '', 'Avec qui ?|Who with?'), v, n, l, b, el('p', 'dim', 'Pas le temps de finir ? Votre partie est gardée à chaque étage, et vous la reprenez à deux quand vous voulez.|No time to finish? Your run is saved at every floor, and you can pick it up together any time.')); equipe();
 }
 function equipe() {
   const st = Net.state(), l = P.fr.map(f => ({ f, w: st === 'off' ? null : Net.who(f.c) })).sort((a, b) => !!b.w - !!a.w || !!duos[b.f.c] - !!duos[a.f.c]); voyant($('voy2'), st); if (Date.now() - (note.at || 0) > 4000 || st === 'off') $('net2').textContent = nouvelles(st, l);
@@ -4379,7 +4381,7 @@ function fiche_(q, pv, or) {
   const c = pic(q.card[0]), n = q.card.length; c.style.cssText = 'width:52px;height:auto'; l.push(ligne(c, n > 1 ? T('{n} pièces en plus|{n} extra pieces', { n }) : S.cardName(q.card[0]), S.cardText(q.card[0]))); return [t, ...l];
 }
 function partir(id = pick) {
-  const co = !!C, sp = !co && voie === 's'; P.hero = pick = id; run = S.newRun({ hero: id, heat: co ? Math.min(0, C.host ? heat : C.Q?.cr?.ht || 0) : heat, pow: P.eq, P, speed: sp ? week() : 0, co }); add('runs'); if (C) { C.ready = 0; run.ami = C.peer; run.av = C.sid; run.heat = C.host ? Math.min(0, heat) : clamp(C.Q?.cr?.ht, -1, 0, 0); } saveRun(); save(); coTell(true); if (C && !C.host) coFollow(true); stage();
+  const co = !!C, sp = !co && voie === 's'; if (!co) lacher(); P.hero = pick = id; run = S.newRun({ hero: id, heat: co ? Math.min(0, C.host ? heat : C.Q?.cr?.ht || 0) : heat, pow: P.eq, P, speed: sp ? week() : 0, co }); add('runs'); if (C) { C.ready = 0; run.ami = C.peer; run.av = C.sid; run.heat = C.host ? Math.min(0, heat) : clamp(C.Q?.cr?.ht, -1, 0, 0); } saveRun(); save(); coTell(true); if (C && !C.host) coFollow(true); stage();
 }
 // Speedrun : ton record, ta semaine, et le meilleur de tes amis
 function temps() {
@@ -4660,7 +4662,7 @@ const Atelier = (() => {
   const sac = o => ({ ...J.bagOf(o.b), hero: P.hero }); // tout le monde se bat avec le même sac, pour que les temps se comparent
   // La première rencontre avec un boss joue son entrée. Avant le tout premier combat, on propose la leçon
   function premiere(o, go) {
-    const cin = () => { if (mine(o) || P.seen['f_' + o.id]) return go(); entree(o).then(go); }; if (P.seen.how || P.seen.lecon || P.st.foes) return cin();
+    lacher(); const cin = () => { if (mine(o) || P.seen['f_' + o.id]) return go(); entree(o).then(go); }; if (P.seen.how || P.seen.lecon || P.st.foes) return cin();
     modal('Tu connais les combats de Prismik ?|Do you know Prismik fights?', [el('p', '', "Tes lignes le blessent, 2 lignes d'un coup au bon moment annulent son attaque. On te montre ?|Your rows hurt it, 2 rows at once at the right time cancel its attack. Want to see?")], [['Montre-moi|Show me', () => Cine.how().then(cin), 1], ['Je connais, au combat|I know, let\'s fight', () => { P.seen.lecon = 1; save(); cin(); }]]);
   }
   // x : { safe : impossible de perdre, half : il commence à la moitié de sa vie, watch : un robot joue, run et tour : pour la Tour }
@@ -4700,7 +4702,7 @@ const Atelier = (() => {
     if (won) { const [a, b] = arAt('foe'); m.dead = 1; fx.shatter('#' + (o.b.p2 || o.b.px), 0, a, b, 84); Snd.play('blast'); setTimeout(() => Snd.play('win'), 250); shake(.8); for (let i = 0; i < 5; i++) setTimeout(() => { if (M !== m) return; fx.burst(a + (Math.random() - .5) * 60, b + (Math.random() - .5) * 50, HEX[i % 4], 18, 1.5, 9); fx.ring(a, b, HEX[i % 4], 90 + i * 25); }, i * 90); m.heroA.hop = 1; setTimeout(() => { m.heroA.hop = 1; }, 420); fx.text(...at(4.5, 9), 'BATTU|BEATEN', '#ffc21f', Math.min(44, cell * 1.6), 1100); }
     else { m.foeA.x = 1; m.foeA.pose = 1100; talk(o.b.w || 'Ha !|Ha!', 1100); Snd.play('lose'); fx.text(...at(4.5, performance.now() - (m.tp || 0) < 400 ? 15.5 : 9), 'K.O.', '#ff8a94', 60, 1500); }
     if (vrai) { const r = recOf(o); r.n++; if (won) { r.w++; if (!r.t || t < r.t) r.t = t; if (me) { if (!was || !o.t || t < o.t) o.t = t; o.ok = B.sig(o.b); } } }
-    const g = vrai && !w.tour ? prime(o, won) : 0, xp = vrai ? Math.min(60, m.g.lines) + (me ? 0 : won ? 25 : 8) : 0; garde(); if (w.tour) return finTour(won, xp); const plusTard = (ms, f) => void setTimeout(() => { if (M !== m) return; if (m.asked) { P.xp += xp; if (g) earn(g); return save(); } f(); }, ms); // un ami vient de proposer un duel : sa fenêtre passe avant
+    const g = vrai && !w.tour ? prime(o, won) : 0, xp = vrai ? Math.min(60, m.g.lines) + (me ? 0 : won ? 25 : 8) : 0; garde(); if (w.tour) return finTour(won, xp); const plusTard = (ms, f) => void setTimeout(() => { if (M === m) f(); }, ms);
     const st = el('div', 'stats'); st.append(stat('Durée|Time', duree(t)), w.safe ? stat('K.O. évités|K.O.s avoided', String(f.s.ko || 0)) : stat('PV restants|HP left', String(m.rn.hp)), stat('Parades|Parries', String(f.s.parry || 0)));
     if (!vrai) return plusTard(1100, () => { const ed = [me ? 'Régler le boss|Adjust the boss' : 'Continuer|Continue', () => { if (me) onglet = 1; quitter(); }, 1]; modal(w.watch ? won ? 'Le robot a gagné|The robot won' : 'Le robot a perdu|The robot lost' : "Fin de l'essai|End of the trial", [face(o.b, won ? 'o' : 'w', won), st, ...(w.safe && f.s.ko ? [el('p', '', T(f.s.ko > 1 ? 'En vrai combat, tu serais tombé {n} fois.|In a real fight you would have gone down {n} times.' : 'En vrai combat, tu serais tombé une fois.|In a real fight you would have gone down once.', { n: f.s.ko }))] : [])], [ed, ['Recommencer|Start over', () => w.again()]]); });
     if (won) return plusTard(1050, () => {
@@ -4741,10 +4743,10 @@ const Atelier = (() => {
   const loyer = n => { const w = DB.tw, j = Idees.dayKey(); if (w.d !== j) { w.d = j; w.n = 0; } if (n <= w.n) return 0; w.n = n; return 4; };
   function finTour(won, xp) {
     const m = M, q = m.own.tour, R = q.R, u = m.rn, o = m.own.o, w = DB.tw, n = R.l.length; R.t += Math.round(m.f.time / 100); R.x = (R.x || 0) + xp; q.done = true;
-    if (!won) { w.best = Math.max(w.best, R.i); w.run = null; garde(); return void setTimeout(() => { if (M !== m) return; if (m.asked) { P.xp += R.x; if (R.g) earn(R.g); return save(); } const st = el('div', 'stats'); st.append(stat('Étages|Floors', `${R.i} / ${n}`), stat('Durée|Time', duree(R.t)), stat('Record|Best', String(w.best))); modal(R.i ? T("Tombé à l'étage {n}|Down on floor {n}", { n: R.i + 1 }) : "Recalé à l'entrée|Stopped at the door", [face(o.b, 'w'), st, ...profit(R.x, R.g)], [['Recommencer|Start over', () => quitter(), 1], ["Retour à l'Atelier|Back to the Workshop", () => { m.own.back = () => show('atelier'); quitter(); }]]); }, 1100); }
+    if (!won) { w.best = Math.max(w.best, R.i); w.run = null; garde(); return void setTimeout(() => { if (M !== m) return; const st = el('div', 'stats'); st.append(stat('Étages|Floors', `${R.i} / ${n}`), stat('Durée|Time', duree(R.t)), stat('Record|Best', String(w.best))); modal(R.i ? T("Tombé à l'étage {n}|Down on floor {n}", { n: R.i + 1 }) : "Recalé à l'entrée|Stopped at the door", [face(o.b, 'w'), st, ...profit(R.x, R.g)], [['Recommencer|Start over', () => quitter(), 1], ["Retour à l'Atelier|Back to the Workshop", () => { m.own.back = () => show('atelier'); quitter(); }]]); }, 1100); }
     R.i++; R.g += loyer(R.i); w.best = Math.max(w.best, R.i); const bout = R.i >= n, was = u.hp; R.hp = Math.min(J.TOPHP, u.hp + SOIN); R.items = u.items.slice(0, 3); R.pts = u.pts.slice(); if (bout) w.run = null; garde();
     setTimeout(() => {
-      if (M !== m) return; if (m.asked) { if (bout) { P.xp += R.x + 60; if (R.g) earn(R.g); save(); } return; } const st = el('div', 'stats'); if (bout) { st.append(stat('Étages|Floors', `${n} / ${n}`), stat('Durée|Time', duree(R.t)), stat('PV restants|HP left', String(was))); modal('La Tour est à toi !|The Tower is yours!', [st, el('p', '', "Tous les boss, sans jamais tomber. Raconte-le à quelqu'un.|Every boss, without falling once. Go and tell someone."), xpGain(R.x + 60, R.g), ...gains()], [['Terminer|Finish', () => quitter(), 1]]); return gala(3); }
+      if (M !== m) return; const st = el('div', 'stats'); if (bout) { st.append(stat('Étages|Floors', `${n} / ${n}`), stat('Durée|Time', duree(R.t)), stat('PV restants|HP left', String(was))); modal('La Tour est à toi !|The Tower is yours!', [st, el('p', '', "Tous les boss, sans jamais tomber. Raconte-le à quelqu'un.|Every boss, without falling once. Go and tell someone."), xpGain(R.x + 60, R.g), ...gains()], [['Terminer|Finish', () => quitter(), 1]]); return gala(3); }
       st.append(stat('Étage|Floor', `${R.i} / ${n}`), stat('Tes PV|Your HP', `${was} → ${R.hp}`)); st.style.gridTemplateColumns = '1fr 1.6fr'; const next = find(R.l[R.i]), g = el('div', 'grp'), monte = () => { garde(); M = null; run = null; $('modal').querySelector('.rays')?.remove(); fx.l = []; etage(); };
       if (R.items.length < 3) { const l = B.ITEMS.slice(1).filter(k => k !== 'cookie' && !R.items.includes(k)), two = [0, 1].map(() => l.splice(Math.random() * l.length | 0, 1)[0]); g.append(el('h3', '', 'Choisis un objet|Pick an item'), ...two.map(k => { const b = el('button', 'btn obj'), s = el('span'); s.append(el('b', '', X.ITEMS[k].n), el('span', 'dim', X.ITEMS[k].d)); b.append(Obj.pic(k, 44), s); b.onclick = () => { fermer(); R.items.push(k); monte(); }; return b; })); }
       else g.append(el('p', 'dim', 'Ton sac est plein : utilise tes objets !|Your bag is full: use your items!'));
@@ -5319,47 +5321,71 @@ function panne(k, K) {
 
 // ---------- Amis : chacun son code, on s'ajoute une fois ----------
 const VER = 7; // à augmenter quand deux versions du jeu ne peuvent plus jouer ensemble (et changer le numéro affiché en bas des réglages)
+// Mon état, dit aux amis : libre (lobby), ou en pleine partie. Une fenêtre de fin, la carte de l'Histoire : libre. Un speedrun compte jusqu'au bout, son chrono ne s'arrête pas entre deux combats
+const etat = () => C ? 'coop' : M && !M.done ? M.mode === 'duel' ? 'play' : 'solo' : going || Cine.on && run || run?.speed && scr === 'story' ? 'solo' : 'lobby', joue = w => !!w && ['solo', 'play', 'coop'].includes(w.s);
 const SILENCE = "Pas de réponse pour l'instant.|No answer for now.", PLUS = "{n} n'attend plus de réponse.|{n} is no longer waiting.";
-let inviteTo = null, seenInv = new Set(), asking = null, added = new Set(), croise = null; // croise : ma demande, mise de côté parce que l'autre m'a invité au même moment (a : son invitation)
+let inviteTo = null, seenInv = new Set(), asking = null, added = new Set(), croise = null, reste = ''; // croise : ma demande, mise de côté parce que l'autre m'a invité au même moment (a : son invitation). reste : l'ami du dernier duel, tant qu'il n'a pas quitté sa fenêtre de fin
 const rec_ = () => ({ bz: P.bz || null, sr: P.sr.wk || null, ru: P.ru.b }), friend = c => P.fr.find(f => f.c === c), clip = s => String(s ?? '').replace(/[|<>\u0000-\u001f]/g, '').trim().slice(0, 14);
 const nameOf = c => clip(Net.who(c)?.n) || friend(c)?.n || c, okCfg = c => ({ th: [3, 4, 6].includes(c?.th) ? c.th : 4, power: c?.power > 1.2 ? 1.5 : 1 });
-function tellMe() { Net.status({ v: VER, n: myName(), s: C ? 'coop' : M?.mode === 'duel' && !M.done ? 'play' : M ? 'solo' : 'lobby', lv: lev(P.xp).l, ti: P.title, rec: rec_() }); }
+let dite = ''; // le dernier état annoncé. w : mon jeu sait garder une invitation jusqu'à la fin de la partie (depuis la 4.6.1)
+function tellMe() { dite = etat(); Net.status({ v: VER, w: 1, n: myName(), s: dite, lv: lev(P.xp).l, ti: P.title, rec: rec_() }); }
 function share(t) { const web = /^https:/.test(location.protocol); if (window.App?.share) return window.App.share(t); if (web && navigator.share) return void navigator.share({ text: t }).catch(e => { if (e?.name !== 'AbortError') copy(t); }); copy(t); }
 $('codeCp').onclick = () => { const web = /^https:/.test(location.protocol) && Net.mode !== 'room', u = web ? location.origin + location.pathname : (window.SHOP || {}).link || ''; share(T('Viens jouer à Prismik avec moi ! Mon code : {c}|Come play Prismik with me! My code: {c}', { c: P.code }) + (u ? '\n' + u + '#' + P.code : '')); };
 function addFriend(c, n, quiet) { c = Net.clean(c); if (c.length !== 5 || c === P.code) { if (!quiet) { note(c === P.code ? "C'est ton propre code. Entre celui de ton ami.|That's your own code. Enter your friend's." : 'Un code, ce sont 5 lettres.|A code is 5 letters.'); Snd.play('no'); } return false; } let f = friend(c); if (!f) { f = { c, n: n ? clip(n) : '' }; P.fr.unshift(f); P.fr = P.fr.slice(0, 60); } else if (n) f.n = clip(n) || f.n; save(); Net.watch(P.fr.map(q => q.c)); return true; }
 $('addB').onclick = () => { const c = Net.clean($('codeIn').value), was = friend(c); if (!addFriend(c)) return; $('codeIn').value = ''; Net.mail(c, { k: 'add', n: myName() }); added.add(c); Snd.play('ready'); note(was ? 'Déjà dans ta liste.|Already on your list.' : "Ajouté ! Il apparaît dès qu'il ouvre le jeu.|Added! They show up as soon as they open the game."); people(true); };
 $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('addB').click(); }); $('find').addEventListener('input', () => people(true));
 const note = t => { note.at = Date.now(); for (const i of ['net', 'net2']) if ($(i)) $(i).textContent = T(t); };
-function friendCount() { const n = P.fr.filter(f => Net.who(f.c)).length; for (const b of [$('dsub'), $('dsub2')]) if (b) { b.hidden = !n; b.textContent = n; b.setAttribute('aria-label', plus(n, 'ami en ligne|friend online', 'amis en ligne|friends online')); } }
+function friendCount() { // le nombre d'amis en ligne, ou le nom de celui qu'on attend
+  const n = P.fr.filter(f => Net.who(f.c)).length, i = inviteTo; for (const b of [$('dsub'), $('dsub2')]) if (b) { b.hidden = !n && !i; b.classList.toggle('att', !!i); b.textContent = i ? nameOf(i.to).replace(/^(.{9}).{3,}$/, '$1…') : n; b.setAttribute('aria-label', i ? T('On attend {n}|Waiting for {n}', { n: nameOf(i.to) }) : plus(n, 'ami en ligne|friend online', 'amis en ligne|friends online')); }
+}
 function invite(c, mode = 'duel', cfg = cfgNow(), sur, sv) { if (!sur && !Net.who(c)) { note(T("{n} n'est plus en ligne.|{n} is no longer online.", { n: nameOf(c) })); return people(true); } cancelInvite(true); note.at = 0; demande({ to: c, mode, id: Math.random().toString(36).slice(2, 12), seed: Math.random() * 1e9 | 0, cfg, sv }); }
-function demande(i) { inviteTo = i; i.t = Date.now(); ask(); i.k = setInterval(() => { if (!inviteTo) return; if (Date.now() - inviteTo.t > 45000) { cancelInvite(); note(SILENCE); if (M) revanche(M, SILENCE); } else ask(); }, 1500); people(); }
-const ask = () => { const i = inviteTo; Net.mail(i.to, { k: 'inv', v: VER, id: i.id, mode: i.mode, seed: i.seed, cfg: i.cfg, sv: i.sv, n: myName() }); };
-function cancelInvite(quiet) { if (!inviteTo) return; clearInterval(inviteTo.k); Net.mail(inviteTo.to, { k: 'cancel', id: inviteTo.id }); closed.set(inviteTo.id, { off: 1, t: 0 }); inviteTo = null; note.at = 0; if (!quiet) people(); }
-function accepted(c, m) { const i = inviteTo; if (!i || i.to !== c || i.id !== m) return false; clearInterval(i.k); inviteTo = null; launch(true, c, i); return true; }
+// Mon invitation. Si l'ami joue, elle attend chez lui la fin de sa partie, sans rien couper. occ : il joue. att : son jeu vient de me le confirmer
+function demande(i) { inviteTo = i; i.t = i.der = i.deb = Date.now(); i.n = i.att = 0; i.occ = false; i.k = setInterval(relance, 1500); suivre(); relance(); people(); veiller(); }
+function suivre() {
+  const i = inviteTo; if (!i) return; const w = Net.who(i.to), o = Date.now() - (i.att || 0) < 9000 || joue(w) && !(i.sv && w.s === 'coop') && !(reste === i.to && !w.w); // i.sv et 'coop' : c'est notre partie à deux, et j'y retourne. reste : avant la 4.6.1, la fenêtre de fin comptait encore comme une partie, et une revanche ne doit pas attendre
+  if (o !== i.occ) { i.occ = o; i.n = 0; i.t = Date.now(); note.at = 0; people(); if (M) revanche(M); }
+}
+function relance() {
+  const i = inviteTo; if (!i) return; const now = Date.now(); if (now - i.der > 5000) i.t += now - i.der; i.der = now; // mon téléphone dormait : ce temps-là ne compte pas
+  suivre(); veiller(); if (i.occ) i.t = now; else if (now - i.t > 45000) { cancelInvite(); note(SILENCE); if (M) revanche(M, SILENCE); return; } // 45 s pour répondre, une fois libre
+  if (!i.occ || (i.att || Net.who(i.to)?.w) && !(i.n++ % 2)) ask(); // avant la 4.6.1, une invitation coupait la partie de l'autre : à ces versions-là, on l'envoie seulement une fois la partie finie
+}
+const ask = () => { const i = inviteTo; Net.mail(i.to, { k: 'inv', w: 1, v: VER, id: i.id, mode: i.mode, seed: i.seed, cfg: i.cfg, sv: i.sv, n: myName() }); };
+function cancelInvite(quiet) { if (!inviteTo) return; clearInterval(inviteTo.k); Net.mail(inviteTo.to, { k: 'cancel', id: inviteTo.id }); closed.set(inviteTo.id, { off: 1, t: 0 }); inviteTo = null; note.at = 0; veiller(); if (!quiet) people(); }
+function accepted(c, m) { const i = inviteTo; if (!i || i.to !== c || i.id !== m) return false; clearInterval(i.k); inviteTo = null; veiller(); launch(true, c, i); return true; }
+// Je lance autre chose : mon invitation s'annule toute seule, et on me le dit
+function lacher() { const i = inviteTo; if (!i) return; cancelInvite(true); setTimeout(() => toast(T('Invitation à {n} annulée|Invitation to {n} cancelled', { n: nameOf(i.to) })), 60); }
+// Un téléphone qui s'endort ne reçoit plus la réponse : l'écran reste allumé tant qu'on attend un ami, dix minutes au plus
+let eveil = null;
+function veiller() { if (!inviteTo || document.hidden || Date.now() - inviteTo.deb > 6e5) { eveil?.then(s => s?.release()).catch(() => {}); eveil = null; } else if (!eveil && navigator.wakeLock) eveil = navigator.wakeLock.request('screen').catch(() => null); }
+document.addEventListener('visibilitychange', veiller);
 // La revanche, sans quitter la fenêtre de fin. m.rev : la demande de l'autre. inviteTo : la mienne. Dès que les deux veulent, ça repart
 function revanche(m, t = '') {
   const b = $('revB'), p = $('revT'); if (M !== m || !b) return; const n = { n: m.name }, lui = !!m.rev, moi = !lui && inviteTo?.to === m.peer;
   b.textContent = T(lui ? "C'est parti|Let's go" : moi ? 'Annuler|Cancel' : 'Revanche|Rematch'); b.classList.toggle('glow', lui); b.classList.toggle('main', !moi);
-  p.className = lui ? 'tip' : 'dim'; p.textContent = lui ? T('{n} veut sa revanche !|{n} wants a rematch!', n) : moi ? T('On attend {n}...|Waiting for {n}...', n) : T(t, n);
+  p.className = lui ? 'tip' : 'dim'; p.textContent = lui ? T('{n} veut sa revanche !|{n} wants a rematch!', n) : moi ? T(inviteTo.occ ? "{n} est en partie. Ton invitation s'affichera à la fin.|{n} is in a game. Your invitation will show up when it ends." : 'On attend {n}...|Waiting for {n}...', n) : T(t, n);
 }
 function redemande(m) {
   const o = m.rev; if (o) { m.rev = null; return launch(false, m.peer, o); } if (inviteTo?.to === m.peer) { cancelInvite(true); return revanche(m); }
   const w = Net.raw(m.peer); if (!w || w.s === 'off' || Date.now() - w.at > 60000) return revanche(m, "{n} n'est plus en ligne.|{n} is no longer online."); invite(m.peer, 'duel', m.cfg, true); revanche(m); // une coupure de quelques secondes ne compte pas : la demande l'attend
 }
 function sansRevanche(m) { if (m.rev) { non(m.peer, m.rev.id); m.rev = null; } if (inviteTo?.to === m.peer) cancelInvite(true); }
-function launch(host, c, v) { if (asking) asking = null; if (Cine.on) Cine.stop(); if (v.mode === 'coop') return coStart(host, c, v.id, v.sv); start({ mode: 'duel', seed: v.seed >>> 0, cfg: okCfg(v.cfg), peer: c, id: v.id, name: nameOf(c), heard: host }); Net.direct(c); }
+function launch(host, c, v) {
+  if (inviteTo) cancelInvite(true); veiller(); if (asking) range(); attente.delete(c); // j'attendais quelqu'un d'autre : c'est annulé. Un autre ami m'invitait : il aura sa réponse après
+  if (Cine.on) Cine.stop(); if (v.mode === 'coop') return coStart(host, c, v.id, v.sv); reste = c; start({ mode: 'duel', seed: v.seed >>> 0, cfg: okCfg(v.cfg), peer: c, id: v.id, name: nameOf(c), heard: host }); Net.direct(c);
+}
 // Le voyant : est-ce que MOI, je suis connecté ? Vert ou rouge, juste au-dessus des amis
 const voyant = (b, st = Net.state()) => { b.className = 'voy ' + st; b.textContent = T(st === 'on' ? 'Connecté|Connected' : st === 'off' ? 'Déconnecté|Disconnected' : 'Connexion...|Connecting...'); return b; };
 // À deux, avec un ami : reprendre la partie gardée, ou en commencer une autre
-const reprendreAvec = c => invite(c, 'coop', cfgNow(), false, duos[c] && [duos[c].id, duos[c].k.map(e => e.q)]), remplacee = c => T('Votre partie gardée, étage {q}, sera remplacée.|Your saved run, floor {q}, will be replaced.', { q: haut(c) }), terminer = c => { cancelInvite(true); run = copie(duos[c].k[0].r); voie = 'c'; show('story'); }, neuve = c => modal('Nouvelle partie ?|New run?', [el('p', '', remplacee(c))], [['Garder notre partie|Keep our run', () => {}, 1], ['Recommencer|Start over', () => invite(c, 'coop')]]);
+const reprendreAvec = c => invite(c, 'coop', cfgNow(), false, duos[c] && [duos[c].id, duos[c].k.map(e => e.q)]), remplacee = c => T('Votre partie gardée, étage {q}, sera remplacée.|Your saved run, floor {q}, will be replaced.', { q: haut(c) }), terminer = c => { lacher(); run = copie(duos[c].k[0].r); voie = 'c'; show('story'); }, neuve = c => modal('Nouvelle partie ?|New run?', [el('p', '', remplacee(c))], [['Garder notre partie|Keep our run', () => {}, 1], ['Recommencer|Start over', () => invite(c, 'coop')]]);
 function aDeux(c) {
   const d = duos[c], r = d?.k[0].r; if (!d) return invite(c, 'coop'); if (gagnee(r)) return terminer(c);
   modal(T('À deux avec {n}|Duo with {n}', { n: nameOf(c) }), [duoPic(r, d.h), el('p', '', T('Vous êtes à l\'étage {q}. Il te reste {h} PV.|You are on floor {q}. You have {h} HP left.', { q: haut(c), h: r.hp }))], [['Reprendre|Resume', () => reprendreAvec(c), 1], ['Nouvelle partie|New run', () => neuve(c)], ['Retour|Back', () => {}]]);
 }
 // Une ligne de la liste : le nom, ce qu'il fait, et ce qu'on peut lui proposer
 function ami(f, w, st, plus_) {
-  const li = el('li'), n = el('div', 'fr'), d = el('div'), busy = w && (w.s === 'play' || w.s === 'coop'), other = w && w.v !== VER, mine = inviteTo?.to === f.c, lv = clamp(w?.lv, 1, 999, 0), ti = w && Number.isInteger(w.ti) && X.MISSIONS[w.ti] ? T(X.MISSIONS[w.ti].n) : '', nm = el('b'), bt = (t, g, c) => { const b = el('button', 'btn', t); b.onclick = g; if (c) b.style.setProperty('--c', c); d.append(b); return b; }; nm.textContent = nameOf(f.c); if (w) nm.style.setProperty('--on', busy ? 'var(--gold)' : 'var(--b3)'); li.dataset.c = f.c;
-  n.append(nm, el('span', '', st !== 'on' && !w ? T('Statut inconnu|Status unknown') : !w ? T('Hors ligne|Offline') : other ? T(w.v > VER ? 'A une version plus récente : mets ton jeu à jour|Has a newer version: update your game' : "N'a pas la dernière version : envoie-lui le nouveau fichier|Not on the latest version: send them the new file") : busy ? T('En partie|In a game') : [lv ? T('Niveau {n}|Level {n}', { n: Math.floor(lv) }) : '', ti].filter(Boolean).join(', ') || T('En ligne|Online'))); if (duos[f.c]) n.append(el('span', 'garde', gagnee(duos[f.c].k[0].r) ? 'Boss final battu !|Final boss beaten!' : T(scr === 'duel' ? 'Coop : étage {q}|Co-op: floor {q}' : 'Votre partie : étage {q}|Your run: floor {q}', { q: haut(f.c) }))); if (mine) bt('Annuler|Cancel', () => cancelInvite()); else if (w && !busy && !other) plus_(bt); li.append(n, d); return [li, d];
+  const li = el('li'), n = el('div', 'fr'), d = el('div'), busy = joue(w), other = w && w.v !== VER, mine = inviteTo?.to === f.c, lv = clamp(w?.lv, 1, 999, 0), ti = w && Number.isInteger(w.ti) && X.MISSIONS[w.ti] ? T(X.MISSIONS[w.ti].n) : '', nm = el('b'), bt = (t, g, c) => { const b = el('button', 'btn', t); b.onclick = g; if (c) b.style.setProperty('--c', c); d.append(b); return b; }; nm.textContent = nameOf(f.c); if (w) nm.style.setProperty('--on', busy ? 'var(--gold)' : 'var(--b3)'); li.dataset.c = f.c;
+  n.append(nm, el('span', '', st !== 'on' && !w ? T('Statut inconnu|Status unknown') : !w ? T('Hors ligne|Offline') : other ? T(w.v > VER ? 'A une version plus récente : mets ton jeu à jour|Has a newer version: update your game' : "N'a pas la dernière version : envoie-lui le nouveau fichier|Not on the latest version: send them the new file") : busy || mine && inviteTo.occ ? T('En partie|In a game') : [lv ? T('Niveau {n}|Level {n}', { n: Math.floor(lv) }) : '', ti].filter(Boolean).join(', ') || T('En ligne|Online'))); if (duos[f.c]) n.append(el('span', 'garde', gagnee(duos[f.c].k[0].r) ? 'Boss final battu !|Final boss beaten!' : T(scr === 'duel' ? 'Coop : étage {q}|Co-op: floor {q}' : 'Votre partie : étage {q}|Your run: floor {q}', { q: haut(f.c) }))); if (mine) { li.className = 'att'; bt('Annuler|Cancel', () => cancelInvite()); } else if (w && !other) plus_(bt); li.append(n, d); return [li, d]; // il joue ? on peut l'inviter quand même : il le verra à la fin
 }
 function people(keep) {
   ladder(); friendCount(); $('codeV').textContent = P.code; if (scr === 'story' && $('net2')) return equipe(keep); if (scr !== 'duel') return; ways(); const st = Net.state(), q = $('find').value.trim().toLowerCase(), l = P.fr.map(f => ({ f, w: st === 'off' ? null : Net.who(f.c) })).sort((a, b) => !!b.w - !!a.w); $('find').hidden = P.fr.length < 9;
@@ -5370,11 +5396,11 @@ function people(keep) {
   })); b.nb = b.childElementCount;
 }
 // Refaire la liste toutes les 5 secondes faisait parfois disparaître un bouton sous le doigt : on ne la refait que si quelque chose a changé
-const pareil = (b, st, l, ...a) => { const s = JSON.stringify([T.lang(), st, inviteTo?.to, a, l.map(({ f, w }) => [f.c, nameOf(f.c), duos[f.c]?.t, w && [w.s, w.v, w.lv, w.ti]])]); if (b.sig === s && b.childElementCount === b.nb) return true; b.sig = s; return false; };
+const pareil = (b, st, l, ...a) => { const s = JSON.stringify([T.lang(), st, inviteTo?.to, inviteTo?.occ, a, l.map(({ f, w }) => [f.c, nameOf(f.c), duos[f.c]?.t, w && [w.s, w.v, w.lv, w.ti]])]); if (b.sig === s && b.childElementCount === b.nb) return true; b.sig = s; return false; };
 // La phrase sous le voyant : ce qui se passe, et quoi faire
 function nouvelles(st, l) {
   if (st === 'off') return T(Net.mode === null && window.claude ? "Le jeu en ligne n'est pas accessible ici. Ouvre la page connecté à Claude, ou joue à la version téléchargée. Le reste marche.|Online play isn't available here. Open the page signed in to Claude, or play the downloaded version. Everything else works." : navigator.onLine === false ? 'Pas de réseau. Dès que ça revient, tu es rebranché tout seul.|No network. You will be back online as soon as it returns.' : "Ta connexion n'est pas assez bonne pour le moment. On réessaie tout seul.|Your connection isn't good enough right now. We keep trying.");
-  if (st === 'wait') return ''; if (inviteTo) return T('Invitation envoyée à {n}...|Invitation sent to {n}...', { n: nameOf(inviteTo.to) }); if (Net.slow()) return T('Ta connexion est lente, mais tu peux jouer.|Your connection is slow, but you can play.');
+  if (st === 'wait') return ''; if (inviteTo) return T(inviteTo.occ ? "{n} est en partie. Ton invitation s'affichera à la fin. Si tu lances autre chose, elle s'annule.|{n} is in a game. Your invitation will show up when it ends. Starting anything else cancels it." : 'Invitation envoyée à {n}...|Invitation sent to {n}...', { n: nameOf(inviteTo.to) }); if (Net.slow()) return T('Ta connexion est lente, mais tu peux jouer.|Your connection is slow, but you can play.');
   return !P.fr.length ? T("Échangez vos codes : il suffit qu'un seul de vous deux entre celui de l'autre.|Swap codes: only one of you needs to enter the other's.") : l.some(z => z.w && z.w.v === VER) ? T('À toi de lancer.|Your call.') : l.some(z => z.w) ? T('Il vous faut la même version du jeu, à tous les deux.|You both need the same version of the game.') : T(Net.young() ? 'On regarde qui est là...|Checking who is around...' : "Personne en ligne pour l'instant.|Nobody online right now.");
 }
 function ladder() {
@@ -5385,23 +5411,54 @@ function ladder() {
   $('lad').replaceChildren(...table(a, 'Défi du jour|Daily challenge', "Aujourd'hui|Today", 'bolt', 'var(--b1)', v => T.num(v)), ...table(b, 'Speedrun|Speedrun', 'Cette semaine|This week', 'clock', 'var(--gold)', v => time(v)), ...table(u, 'La Ruée de bots|Bot Rush', 'Meilleur bot battu|Best bot beaten', 'bot', 'var(--b2)', v => T('Bot {n}|Bot {n}', { n: v })));
 }
 Net.onState = () => { if (scr === 'duel' || scr === 'story' && $('net2')) people(); };
-Net.onStatus = c => { rappel(c); const f = friend(c), w = Net.who(c); if (f && w) { const n = clip(w.n); if (n && n !== f.n) { f.n = n; save(); } if (!added.has(c)) { added.add(c); Net.mail(c, { k: 'add', n: myName() }); } } if ((scr === 'duel' || scr === 'story' && $('net2')) && $('modal').hidden) people(); if (scr === 'home' || scr === 'story') friendCount(); if (C && C.peer === c) C.name = nameOf(c); };
-function refuse() { const was = asking?.was; asking = null; if (was && M === was) { if (was.done) { was.asked = false; return was.mode === 'duel' || was.mode === 'bot' && !was.rush ? bilan(was) : quit(was.rush ? 'ruee' : 'home'); } was.paused = false; was.count = Math.max(was.count, 700); was.quiet = true; } }
+// Des nouvelles d'un ami. S'il vient de finir sa partie, mon invitation repart tout de suite
+Net.onStatus = c => { rappel(c); if (reste === c && !joue(Net.who(c)) && !(M?.mode === 'duel' && !M.done)) reste = ''; if (inviteTo?.to === c) { const av = inviteTo.occ; if (!joue(Net.who(c))) inviteTo.att = 0; suivre(); if (av && inviteTo && !inviteTo.occ) relance(); } const f = friend(c), w = Net.who(c); if (f && w) { const n = clip(w.n); if (n && n !== f.n) { f.n = n; save(); } if (!added.has(c)) { added.add(c); Net.mail(c, { k: 'add', n: myName() }); } } if ((scr === 'duel' || scr === 'story' && $('net2')) && $('modal').hidden) people(); if (scr === 'home' || scr === 'story') friendCount(); if (C && C.peer === c) C.name = nameOf(c); };
+// ---------- Les invitations reçues ----------
+// Une partie ne se coupe pas. L'invitation d'un ami attend ici la fin de la mienne, une seule par ami, puis elle rejoint la fenêtre de fin. Dans les menus, elle ouvre sa propre fenêtre.
+// Avant la 4.6.1, elle s'ouvrait en pleine partie. La refuser laissait une marque, et la fenêtre de fin ne s'affichait plus jamais : le défi du jour restait bloqué à 0:00.
+const attente = new Map(); let calme = 0; // attente : code de l'ami -> { o : son invitation, at : sa dernière nouvelle, vu : déjà montrée }. calme : la dernière fois que je jouais
+function refuse() { const was = asking?.was; asking = null; calme = Date.now(); if (was && M === was && !was.done) { was.paused = false; was.count = Math.max(was.count, 700); was.quiet = true; } }
+function accepter(c, o) { const was = M; seenInv.add(o.id); if (was?.done) { solde(was); if (was.mode === 'duel') sansRevanche(was); } M = null; asking = null; launch(false, c, { ...o, cfg: okCfg(o.cfg) }); }
+function decliner(c, o) { seenInv.add(o.id); attente.delete(c); non(c, o.id); calme = Date.now(); }
+// Ce qu'il propose. q : à deux, l'étage d'où l'on repartirait. av : ce que ça change pour une partie déjà gardée
+function propose(c, o) {
+  const co = o.mode === 'coop', q = co ? accord(c, o.sv) : -1, cfg = okCfg(o.cfg), n = clip(o.n) || nameOf(c); return { co, q, n, prix: { t: cfg.th, b: cfg.power > 1 ? T(', et ça va cogner fort|, and it will hit hard') : '' },
+    av: co && q < 0 && (Array.isArray(o.sv) ? "Votre partie gardée n'est plus sur ce téléphone : vous repartirez du début.|Your saved run isn't on this phone any more: you will start over." : duos[c] && remplacee(c)) || '' };
+}
+// Sa propre fenêtre, dans les menus
+function demander(c, o) {
+  const { co, q, n, prix, av } = propose(c, o), was = M, f = foeCard(c), qui = el('p', 'dim', f.lv ? T('Niveau {n}|Level {n}', { n: f.lv }) : ''); qui.className = 'who2'; if (f.ti) qui.append(el('em', '', f.ti)); attente.delete(c); seenInv.add(o.id); Snd.play('ready'); buzz(80);
+  asking = { id: o.id, c, o, was, at: Date.now() }; if (M && !M.done) { M.paused = true; dropFingers(); }
+  modal(co ? q >= 0 ? 'On reprend ?|Pick it up again?' : 'On y va à deux ?|Go as a duo?' : 'Duel ?|Duel?', [...(q >= 0 ? [duoPic(duos[c].k.find(e => e.q === q).r, duos[c].h)] : []), ...(f.ti || f.lv ? [qui] : []), el('p', '', co ? T(q >= 0 ? "{n} veut reprendre votre partie, à l'étage {q}.|{n} wants to pick up your run, on floor {q}." : "{n} te propose l'Histoire à deux.|{n} invites you to play Story together.", { n, q }) : T('{n} te défie. Un pouvoir coûte {t} points{b}.|{n} challenges you. A power costs {t} points{b}.', { n, ...prix })), ...(av ? [el('p', 'dim', av)] : []), ...(was && !was.done ? [el('p', 'dim', 'Ta partie en cours sera arrêtée. En Histoire, tu reprendras au même endroit.|Your current game will stop. In Story, you will resume at the same spot.')] : run && !C ? [el('p', 'dim', 'Ton Histoire est gardée, tu reprendras au même endroit.|Your Story run is saved, you will resume at the same spot.')] : [])], [["C'est parti|Let's go", () => accepter(c, o), 1], ['Pas maintenant|Not now', () => { non(c, o.id); refuse(); }]]); asking.f = $('box').firstElementChild;
+}
+// Sa fenêtre a disparu sans réponse (une partie est partie au même instant, une autre fenêtre a pris sa place) : l'invitation retourne attendre. Elle ne doit surtout pas refermer, plus tard, une fenêtre qui n'est pas la sienne
+function range() { const a = asking; seenInv.delete(a.id); attente.set(a.c, { o: a.o, at: a.at }); refuse(); }
+// Une fenêtre est déjà ouverte (la fin d'une partie, le plus souvent) : l'invitation se pose tout en haut, et le reste ne bouge pas. tard : elle arrive alors qu'on lit, les boutons attendent un instant pour ne pas partir sous le doigt
+function poser(c, e, tard) {
+  const { co, q, n, prix, av } = propose(c, e.o), b = $('box'), d = el('div'), r = el('div', 'deux'), oui = el('button', 'btn fort', "C'est parti|Let's go"), nn = el('button', 'btn vide', 'Pas maintenant|Not now'); d.id = 'dem'; d.c = c; d.k = e.o.id; d.setAttribute('role', 'status'); d.style.setProperty('--c', co ? 'var(--b3)' : 'var(--b2)');
+  d.append(el('b', '', co ? T(q >= 0 ? '{n} veut reprendre votre partie, étage {q}|{n} wants to pick up your run, floor {q}' : "{n} te propose l'Histoire à deux|{n} invites you to play Story together", { n, q }) : T('{n} te propose un duel|{n} challenges you to a duel', { n })), el('span', '', co ? av : T('Un pouvoir coûte {t} points{b}.|A power costs {t} points{b}.', prix)), r); r.append(oui, nn);
+  oui.onclick = () => accepter(c, e.o); nn.onclick = () => { decliner(c, e.o); d.remove(); }; b.prepend(d); if (tard) { b.style.pointerEvents = 'none'; setTimeout(() => { b.style.pointerEvents = ''; }, 420); } if (!e.vu) { e.vu = 1; Snd.play('ready'); buzz(80); }
+}
+// Est-ce le moment d'en montrer une ? (tokn : le héros marche vers la salle suivante, un combat va commencer.) tout : appelé par la fenêtre qui s'ouvre, l'invitation en fait partie dès le départ
+function livrer(tout) {
+  const now = Date.now(), d = $('dem'); livrer.at = now; for (const [c, e] of attente) if (now - e.at > 20000) attente.delete(c); // il ne redemande plus : son jeu est fermé, ou son téléphone dort
+  const libre = attente.size && !asking && etat() === 'lobby' && !Cine.on && !$('unv') && $('coach').hidden && !(scr === 'story' && $('tokn')?.dataset.go) && !document.hidden, [c, e] = libre && [...attente].find(([c]) => Net.raw(c)?.s !== 'off') || [];
+  if (d && (!e || $('modal').hidden || d.c !== c || d.k !== e.o.id)) d.remove(); if (!e || d?.isConnected) return; if (!$('modal').hidden) return poser(c, e, !tout); if (!M && now - calme > 1500) demander(c, e.o);
+}
 Net.onMail = (c, o) => {
   if (o.k === 'add') { const neu = !friend(c); if (neu && addFriend(c, o.n, true)) { toast(T("{n} t'a ajouté à ses amis|{n} added you as a friend", { n: clip(o.n) || c })); added.add(c); Net.mail(c, { k: 'add', n: myName() }); if (scr === 'duel') people(); } return; }
   if (o.k === 'bye' && C && C.peer === c && C.id === o.id) return coGone(); if (o.k === 'cancel' && !tie()?.heard && tie()?.id === o.id) { const i = croise?.a === o.id ? croise : null; croise = null; absent(i ? 'On attend {n}...|Waiting for {n}...' : '{n} vient d\'annuler.|{n} just cancelled.'); if (i) demande(i); return; } // il a changé d'avis, mais moi je l'invitais aussi : ma demande, qu'il a peut-être déjà acceptée, repart
-  if (o.k === 'no' && inviteTo && inviteTo.to === c && inviteTo.id === o.id) { clearInterval(inviteTo.k); inviteTo = null; people(); const t = o.busy ? '{n} est déjà en partie.|{n} is already in a game.' : '{n} ne peut pas maintenant.|{n} can\'t right now.'; note(T(t, { n: nameOf(c) })); if (M) revanche(M, t); return; }
+  if (o.k === 'no' && inviteTo && inviteTo.to === c && inviteTo.id === o.id) { clearInterval(inviteTo.k); inviteTo = null; veiller(); people(); const t = o.busy ? '{n} est déjà en partie.|{n} is already in a game.' : '{n} ne peut pas maintenant.|{n} can\'t right now.'; note(T(t, { n: nameOf(c) })); if (M) revanche(M, t); return; }
   if (o.k === 'cancel' && M?.rev?.id === o.id) { M.rev = null; return revanche(M, PLUS); }
-  if (o.k === 'cancel') { seenInv.add(o.id); if (asking?.id === o.id) { $('modal').hidden = true; toast("L'invitation a été annulée|The invitation was cancelled"); refuse(); } return; }
+  if (o.k === 'att') { const i = inviteTo; if (i?.to === c && i.id === o.id) { i.att = Date.now(); suivre(); } return; } // il joue, et mon invitation l'attend
+  if (o.k === 'cancel') { const e = attente.get(c); seenInv.add(o.id); if (e?.o.id === o.id) { attente.delete(c); if ($('dem')?.k === o.id) { $('dem').remove(); toast("L'invitation a été annulée|The invitation was cancelled"); } } if (asking?.id === o.id) { $('modal').hidden = true; toast("L'invitation a été annulée|The invitation was cancelled"); refuse(); } return; }
   if (o.k !== 'inv' || typeof o.id !== 'string') return; if (asking?.id === o.id) asking.at = Date.now(); if (M?.rev?.id === o.id) return void (M.rev.at = Date.now()); if (seenInv.has(o.id)) { const z = nope.get(o.id); if (z && Date.now() - z.t > 2500) { z.t = Date.now(); Net.mail(c, { k: 'no', id: o.id, busy: z.busy }); } return; } if (!friend(c)) addFriend(c, o.n, true); if (inviteTo?.to === c) { if (o.id < inviteTo.id) { seenInv.add(o.id); clearInterval(inviteTo.k); croise = { ...inviteTo, a: o.id }; inviteTo = null; launch(false, c, o); } return; }
   if (M?.mode === 'duel' && !M.done && M.peer === c) return; // pour lui, cette partie est finie : le résultat arrive, et il redemandera dans un instant
-  if (C?.peer === c && o.mode === 'coop' && o.sv?.[0] === C.sid) { if (C.sil < 2500) return; coGone(); } // il a dû relancer son jeu en pleine partie, et il la redemande : l'ancienne est finie
-  if (C || M?.mode === 'duel' && !M.done) { seenInv.add(o.id); return void non(c, o.id, 1); } if (Cine.on || asking || going || !$('coach').hidden) return; // on redemandera dans un instant
-  seenInv.add(o.id); if (o.v !== VER) { non(c, o.id); return toast(T("{n} n'a pas la même version du jeu|{n} has a different version of the game", { n: clip(o.n) || nameOf(c) })); }
-  Snd.play('ready'); buzz(80); const cfg = okCfg(o.cfg), co = o.mode === 'coop', n = clip(o.n) || nameOf(c), was = M, q = co ? accord(c, o.sv) : -1, av = co && q < 0 && (Array.isArray(o.sv) ? "Votre partie gardée n'est plus sur ce téléphone : vous repartirez du début.|Your saved run isn't on this phone any more: you will start over." : duos[c] && remplacee(c)); // q : l'étage d'où l'on repartirait
-  if (was?.mode === 'duel' && was.peer === c && !co) { was.rev = { ...o, cfg, at: Date.now() }; return revanche(was); } // il veut sa revanche : ça se passe dans la fenêtre de fin
-  asking = { id: o.id, was, at: Date.now() }; if (M) { M.asked = true; if (!M.done) { M.paused = true; dropFingers(); } }
-  modal(co ? q >= 0 ? 'On reprend ?|Pick it up again?' : 'On y va à deux ?|Go as a duo?' : 'Duel ?|Duel?', [...(q >= 0 ? [duoPic(duos[c].k.find(e => e.q === q).r, duos[c].h)] : []),...(foeCard(c).ti || foeCard(c).lv ? [(() => { const f = foeCard(c), d = el('p', 'dim', f.lv ? T('Niveau {n}|Level {n}', { n: f.lv }) : ''); d.className = 'who2'; if (f.ti) d.append(el('em', '', f.ti)); return d; })()] : []), el('p', '', co ? T(q >= 0 ? "{n} veut reprendre votre partie, à l'étage {q}.|{n} wants to pick up your run, on floor {q}." : "{n} te propose l'Histoire à deux.|{n} invites you to play Story together.", { n, q }) : T('{n} te défie. Un pouvoir coûte {t} points{b}.|{n} challenges you. A power costs {t} points{b}.', { n, t: cfg.th, b: cfg.power > 1 ? T(', et ça va cogner fort|, and it will hit hard') : '' })), ...(av ? [el('p', 'dim', av)] : []), ...(was && !was.done ? [el('p', 'dim', 'Ta partie en cours sera arrêtée. En Histoire, tu reprendras au même endroit.|Your current game will stop. In Story, you will resume at the same spot.')] : [])], [["C'est parti|Let's go", () => { if (was?.done) { solde(was); if (was.mode === 'duel') sansRevanche(was); } M = null; asking = null; launch(false, c, { ...o, cfg }); }, 1], ['Pas maintenant|Not now', () => { non(c, o.id); refuse(); }]]);
+  if (o.v !== VER) { seenInv.add(o.id); non(c, o.id); if (etat() === 'lobby') toast(T("{n} n'a pas la même version du jeu|{n} has a different version of the game", { n: clip(o.n) || nameOf(c) })); return; }
+  if (C?.peer === c && o.mode === 'coop' && o.sv?.[0] === C.sid) { if (C.sil < 2500 || Cine.on || asking || going || !$('coach').hidden) return; coGone(); return demander(c, o); } // il a dû relancer son jeu en pleine partie, et il la redemande : l'ancienne est finie, et là on n'attend pas
+  if (M?.mode === 'duel' && M.peer === c && o.mode !== 'coop') { seenInv.add(o.id); M.rev = { ...o, cfg: okCfg(o.cfg), at: Date.now() }; Snd.play('ready'); buzz(80); return revanche(M); } // il veut sa revanche : ça se passe dans la fenêtre de fin
+  if (etat() !== 'lobby') { if (!o.w) { seenInv.add(o.id); return void non(c, o.id, 1); } Net.mail(c, { k: 'att', id: o.id }); } // je joue : son invitation attend. Un jeu d'avant la 4.6.1 ne sait pas patienter, on lui répond que je suis déjà en partie
+  attente.set(c, { o, at: Date.now(), vu: attente.get(c)?.o.id === o.id && attente.get(c).vu }); livrer();
 };
 Net.onPlay = (c, m, q) => {
   if (C && C.peer === c && C.id === m) return coHear(q); if (accepted(c, m)) { if (C) coHear(q); else if (M) entendu(M, q); return; }
@@ -5463,9 +5520,10 @@ const set = (k, v, f) => { if (hud[k] !== v) { hud[k] = v; f(v); } };
 let ips = null, coups = []; $('vers').onclick = () => { const t = Date.now(); coups = [...coups.filter(c => t - c < 3000), t]; if (coups.length < 5) return; coups = []; if (ips) { ips.e.remove(); ips = null; return; } const e = el('i'); e.id = 'ips'; e.textContent = '...'; document.body.append(e); ips = { e, n: 0, m: 0, p: performance.now(), t: performance.now() }; };
 function mesure(now) { const o = ips, d = now - o.p; o.n++; o.p = now; if (d < 1000) o.m = Math.max(o.m, d); if (now - o.t > 1000) { o.e.textContent = Math.round(o.n * 1000 / (now - o.t)) + T(' images/s, attente max | fps, longest wait ') + Math.round(o.m) + ' ms'; o.n = o.m = 0; o.t = now; } }
 function frame(now) {
-  requestAnimationFrame(frame); if (ips) mesure(now); const dt = Math.min(100, now - prev); prev = now; veille(now); if (Cine.on) { Cine.tick(now, dt); fx.draw(dt); if (C) coTell(); return; } const playing = M && !$('play').hidden;
+  requestAnimationFrame(frame); if (ips) mesure(now); const dt = Math.min(100, now - prev); prev = now; veille(now); if (etat() !== dite) tellMe();
+  if (M || dite !== 'lobby' || scr === 'ruee' && (WL.fall.length || WL.hold || WL.after)) calme = Date.now(); if ((attente.size || $('dem')) && Date.now() - (livrer.at || 0) > 250) livrer(); if (Cine.on) { Cine.tick(now, dt); fx.draw(dt); if (C) coTell(); return; } const playing = M && !$('play').hidden;
   if (run?.speed && (playing ? M.mode === 'story' && !M.paused && !M.done : scr === 'story' && $('modal').hidden && !document.hidden)) { run.speed.t += dt; const c = $('chr'); if (c && !playing) c.textContent = time(run.speed.t); }
-  lien(dt, playing); if (M?.rev && Date.now() - M.rev.at > 20000) { seenInv.delete(M.rev.id); M.rev = null; revanche(M, PLUS); } if (asking && Date.now() - asking.at > 20000 && !$('modal').hidden) { $('modal').hidden = true; seenInv.delete(asking.id); toast("L'invitation a expiré|The invitation expired"); refuse(); }
+  lien(dt, playing); if (M?.rev && Date.now() - M.rev.at > 20000) { seenInv.delete(M.rev.id); M.rev = null; revanche(M, PLUS); } if (asking && ($('modal').hidden || !asking.f?.isConnected)) range(); else if (asking && Date.now() - asking.at > 20000) { $('modal').hidden = true; seenInv.delete(asking.id); toast("L'invitation a expiré|The invitation expired"); refuse(); }
   if (playing && M) {
     const g = M.g; if (M.paused || (C || M).cut) { /* rien */ }
     else if (M.count > 0) { const a = Math.ceil(M.count / M.unit); if (!M.quiet && a !== M.shown) { M.shown = a; if (M.mode !== 'story') { fx.text(...at(4.5, 9), String(a), HEX[a], 80, 600); Snd.play('tick'); } } M.count -= dt; if (M.count <= 0) { if (!M.quiet) { fx.text(...at(4.5, 9), 'GO', '#fff', 64, 500); Snd.play('go'); } M.quiet = false; } }
@@ -5477,7 +5535,7 @@ function frame(now) {
 }
 function endBlitz() {
   const m = M, s = M.score, best = P.bz?.d === m.jour ? P.bz.s : 0; M.done = true; Snd.mood(0); Snd.play('win'); add('blitz'); maxi('bzBest', s); if (s > best) P.bz = { d: m.jour, s }; save(); tellMe(); fx.text(...at(4.5, 9), 'FINI|TIME UP', '#ffc21f', Math.min(40, cell * 1.5), 1000); const st = el('div', 'stats'); st.append(stat('Lignes|Rows', M.g.lines), stat('Points couleur|Colour points', M.g.earned), stat("Meilleur aujourd'hui|Best today", T.num(Math.max(s, best))));
-  setTimeout(() => { if (M === m && !m.asked) modal(T('{n} points|{n} points', { n: T.num(s) }), [...(s > best ? [el('p', '', 'Ton meilleur score du jour !|Your best score today!')] : []), st, xpGain(20 + Math.min(60, m.g.lines * 2), 5)], [['Encore|Again', () => start({ mode: 'blitz' }), 1], ['Menu|Menu', () => quit()]]); }, 750);
+  setTimeout(() => { if (M === m) modal(T('{n} points|{n} points', { n: T.num(s) }), [...(s > best ? [el('p', '', 'Ton meilleur score du jour !|Your best score today!')] : []), st, xpGain(20 + Math.min(60, m.g.lines * 2), 5)], [['Encore|Again', () => start({ mode: 'blitz' }), 1], ['Menu|Menu', () => quit()]]); }, 750);
 }
 function render(now, dt) {
   const g = M.g, f = M.f; if (f) { const k = f.foe.rule, tw = !f.done && f.stun <= 0; V.warn = k === 'belt' && f.rt < 2500 && tw ? 'belt' : ''; V.dir = f.dir; V.mark = k === 'scale' && C ? clamp(C.Q?.me?.h, 0, VH, 0) : -1; }
