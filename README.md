@@ -73,6 +73,13 @@ There is also a new boss every day, 8 ready-made bosses to fight, and the Tower,
 
 Prismik is not on the Play Store, so Android may show a warning before installing it. You only need to do this once: the app then updates itself.
 
+## Install on PC or Mac
+
+1. Open the [game link](https://kaerusalaa.github.io/prismik/) in Chrome or Edge.
+2. Click the **install icon** at the right end of the address bar, then **Install**.
+
+The game gets its own window and icon, and plays with the keyboard. On a Mac with Safari, use **File**, then **Add to Dock**. You can also just play in the browser, with nothing to install.
+
 ## Good to know
 
 After the first visit, the solo modes also work offline. The game updates itself when you are online. Versions 4.4 and later can play together, and resuming a co-op run needs 4.6 or later on both phones.
