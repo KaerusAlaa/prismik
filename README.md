@@ -75,6 +75,7 @@ This repository holds the built web version:
 
 - `index.html` is the whole game.
 - `oeil.js` finds the subject in a photo for the Workshop. It only loads the first time you pick a photo, runs on your phone, and never sends the picture anywhere.
+- `sw.js` and `sw2.js` keep a copy of the game on your device, so it opens offline and never falls back to an older version.
 - `version.json` lets the Android app update itself.
 
 Third-party parts: [U²-Net](https://github.com/xuebinqin/U-2-Net) small model (Apache 2.0), [PeerJS](https://peerjs.com/) (MIT), and the Unbounded and Rubik fonts (SIL OFL). Their licences are in [`licenses`](licenses).
