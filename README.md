@@ -65,6 +65,16 @@ There is also a new boss every day, 8 ready-made bosses to fight, and the Tower,
 1. Open the [game link](https://kaerusalaa.github.io/prismik/) in Safari.
 2. Tap **Share**, then **Add to Home Screen**.
 
+## Install on Android
+
+1. Download **[Prismik.apk](https://github.com/KaerusAlaa/prismik/raw/main/Prismik.apk)** (1.5 MB, Android 7 or later).
+2. Open the file. If Android asks, allow your browser to install apps, then go back.
+3. Tap **Install**.
+
+Prismik is not on the Play Store, so Android may show a warning before installing it. You only need to do this once: the app then updates itself.
+
+## Good to know
+
 After the first visit, the solo modes also work offline. The game updates itself when you are online. Versions 4.4 and later can play together, and resuming a co-op run needs 4.6 or later on both phones.
 
 ## Under the hood
@@ -76,6 +86,7 @@ This repository holds the built web version:
 - `index.html` is the whole game.
 - `oeil.js` finds the subject in a photo for the Workshop. It only loads the first time you pick a photo, runs on your phone, and never sends the picture anywhere.
 - `sw.js` and `sw2.js` keep a copy of the game on your device, so it opens offline and never falls back to an older version.
+- `Prismik.apk` is the Android app.
 - `version.json` lets the Android app update itself.
 
 Third-party parts: [U²-Net](https://github.com/xuebinqin/U-2-Net) small model (Apache 2.0), [PeerJS](https://peerjs.com/) (MIT), and the Unbounded and Rubik fonts (SIL OFL). Their licences are in [`licenses`](licenses).
